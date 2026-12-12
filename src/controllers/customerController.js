@@ -88,8 +88,25 @@ const login = safeHandler(async (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
   if (!email || !password) throw httpError("Enter your email and password.", 400);
+
   const auth = supabase.getAuthClient();
-  const { data, error } = await auth.auth.signInWithPassword({ email, password });
+  let { data, error } = await auth.auth.signInWithPassword({ email, password });
+
+  // Some accounts were created before email auto-confirmation was enabled.
+  // Confirm the account, then retry only because the password was accepted far enough to report confirmation failure.
+  if (error && /email not confirmed|email_not_confirmed/i.test(`${error.code || ""} ${error.message || ""}`)) {
+    const admin = supabase.getAdminClient();
+    const { data: usersData, error: usersError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    const user = usersError ? null : usersData?.users?.find((item) => String(item.email || "").toLowerCase() === email);
+
+    if (user) {
+      const { error: confirmationError } = await admin.auth.admin.updateUserById(user.id, { email_confirm: true });
+      if (!confirmationError) {
+        ({ data, error } = await auth.auth.signInWithPassword({ email, password }));
+      }
+    }
+  }
+
   if (error || !data.session) throw httpError("Email or password is incorrect.", 401);
   res.json(sessionPayload(data.session, data.user));
 }, "Could not sign you in.");
@@ -266,7 +283,7 @@ const resetPassword = safeHandler(async (req, res) => {
   if (!requestId || data.user.app_metadata?.password_reset_request_id !== requestId) {
     throw httpError("A newer password reset link was requested. Use the most recent email.", 400);
   }
-  const { error: updateError } = await admin.auth.admin.updateUserById(data.user.id, { password });
+  const { error: updateError } = await admin.auth.admin.updateUserById(data.user.id, { password, email_confirm: true });
   if (updateError) throw httpError("Could not update your password. Try again.", 400);
   await admin.auth.admin.updateUserById(data.user.id, {
     app_metadata: { password_reset_request_id: null }
