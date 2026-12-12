@@ -43,7 +43,7 @@ function getSizeInGb(size) {
 function getTerminalStatus(status) {
   const normalizedStatus = String(status || "").toUpperCase();
   return {
-    delivered: ["COMPLETED", "SUCCESS", "DELIVERED"].includes(normalizedStatus),
+    delivered: ["COMPLETED", "SUCCESS", "DELIVERED", "FULFILLED"].includes(normalizedStatus),
     failed: ["FAILED", "CANCELLED", "REJECTED"].includes(normalizedStatus)
   };
 }
@@ -246,6 +246,7 @@ async function deliverBundle(order) {
 }
 
 module.exports = {
+  getTerminalStatus,
   isConfigured,
   deliverBundle,
   getDeliveryStatus

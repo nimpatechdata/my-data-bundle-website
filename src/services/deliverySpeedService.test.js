@@ -21,6 +21,13 @@ test("formats durations like the storefront copy", () => {
   assert.equal(formatDeliveryDuration(-5), "—");
 });
 
+test("completion statuses map to delivered", () => {
+  const { getTerminalStatus } = require("./vtuService");
+  assert.equal(getTerminalStatus("COMPLETED").delivered, true);
+  assert.equal(getTerminalStatus("DELIVERED").delivered, true);
+  assert.equal(getTerminalStatus("FULFILLED").delivered, true);
+});
+
 test("computes exact delivery duration from timestamps", () => {
   assert.equal(deliverySeconds(delivered("mtn", 84)), 84);
   assert.equal(deliverySeconds({ status: "processing", createdAt: "2026-01-01T00:00:00Z" }), null);

@@ -73,7 +73,7 @@ async function handleVtuWebhook(req, res) {
   const data = event.data || {};
   const eventName = String(event.event || req.get("x-datamart-event") || "").toLowerCase();
   const providerStatus = String(data.status || eventName.split(".").pop() || "unknown").toUpperCase();
-  const completed = providerStatus === "COMPLETED" || providerStatus === "SUCCESS";
+  const completed = ["COMPLETED", "SUCCESS", "DELIVERED", "FULFILLED"].includes(providerStatus);
   const failed = ["FAILED", "CANCELLED", "REJECTED"].includes(providerStatus);
   const references = [data.orderReference, data.transactionId, data.orderId]
     .filter((value) => typeof value === "string" && value);

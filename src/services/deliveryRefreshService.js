@@ -20,7 +20,7 @@ async function refreshPendingDeliveries() {
     const allOrders = await orders.listOrders();
     const pending = allOrders.filter(
       (order) =>
-        ["paid_awaiting_delivery", "delivery_review"].includes(order.status) &&
+        ["processing", "paid", "paid_awaiting_delivery", "delivery_review"].includes(order.status) &&
         order.delivery?.providerReference
     );
 
@@ -47,7 +47,15 @@ async function refreshPendingDeliveries() {
         ) {
           await orders.updateOrder(order.id, {
             status,
-            delivery: { ...order.delivery, ...delivery }
+            delivery: {
+              ...order.delivery,
+              ...delivery,
+              delivered: delivery.delivered,
+              failed: Boolean(delivery.failed),
+              deliveredAt: delivery.delivered
+                ? (delivery.deliveredAt || order.delivery.deliveredAt || new Date().toISOString())
+                : (order.delivery.deliveredAt || null)
+            }
           });
           console.log(`Delivery status refreshed: ${order.id} -> ${status}`);
         }
