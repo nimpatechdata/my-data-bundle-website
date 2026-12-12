@@ -26,19 +26,20 @@ test("computes exact delivery duration from timestamps", () => {
   assert.equal(deliverySeconds({ status: "processing", createdAt: "2026-01-01T00:00:00Z" }), null);
 });
 
-test("falls back to default 1-3 mins when too few samples", () => {
+test("uses the exact Datamart estimate for every network", () => {
   const speeds = computeDeliverySpeeds([delivered("mtn", 60), delivered("mtn", 90)]);
-  assert.equal(speeds.mtn.source, "default");
-  assert.equal(speeds.mtn.label, "1–3 mins");
+  assert.equal(speeds.mtn.source, "datamart");
+  assert.equal(speeds.mtn.label, "5 mins");
+  assert.equal(speeds.telecel.label, "5 mins");
+  assert.equal(speeds.airteltigo.label, "5 mins");
 });
 
-test("uses recent completed orders once enough samples exist", () => {
+test("Datamart estimate stays identical for all networks", () => {
   const orders = [60, 90, 120].map((seconds, index) => delivered("telecel", seconds, index));
   const speeds = computeDeliverySpeeds(orders);
-  assert.equal(speeds.telecel.source, "recent_orders");
-  assert.equal(speeds.telecel.averageSeconds, 90);
-  assert.equal(speeds.telecel.label, "1–2 mins");
-  assert.equal(speeds.mtn.source, "default");
+  assert.equal(speeds.telecel.source, "datamart");
+  assert.equal(speeds.telecel.averageSeconds, 300);
+  assert.equal(speeds.airteltigo.averageSeconds, 300);
 });
 
 test("rangeLabel handles sub-minute averages", () => {

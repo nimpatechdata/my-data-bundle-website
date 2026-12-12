@@ -61,9 +61,12 @@
     return speedsPromise;
   }
 
-  // Badge text such as "Avg. Delivery: 1–2 mins"; falls back to the default range.
+  // Badge text uses the exact Datamart delivery estimate for every network.
   function speedText(speed) {
-    return `Avg. Delivery: ${speed?.label || "1–3 mins"}`;
+    const minutes = String(speed?.label || "5 mins")
+      .replace(/\s*mins?$/i, "")
+      .trim();
+    return `Datamart · ${minutes || "5"} mins`;
   }
 
   function createSpeedBadge(networkId, speed) {

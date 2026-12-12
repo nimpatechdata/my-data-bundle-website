@@ -147,7 +147,7 @@ function renderSpeedStrip() {
     // Ignore a late response if the customer has switched network in the meantime.
     if (networkAtRequest !== state.network) return;
     const speed = speeds[state.network];
-    const label = speed?.label || "1–3 mins";
+    const label = speed?.label || "5 mins";
     strip.replaceChildren(helpers.createSpeedBadge(state.network, speed));
     bundleBox.querySelectorAll("[data-eta-network]").forEach((node) => {
       node.textContent = `~${label} delivery`;

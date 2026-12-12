@@ -6,7 +6,8 @@ const SAMPLE_SIZE = 50;
 const MIN_SAMPLES = 3;
 const MAX_PLAUSIBLE_SECONDS = 6 * 60 * 60;
 const CACHE_MS = 60_000;
-const DEFAULT_LABEL = "1–3 mins";
+const DATAMART_MINUTES = Math.max(1, Math.round(Number(process.env.DATAMART_DELIVERY_ESTIMATE_MINUTES) || 5));
+const DEFAULT_LABEL = `${DATAMART_MINUTES} mins`;
 
 function rangeLabel(averageSeconds) {
   const minutes = averageSeconds / 60;
@@ -19,23 +20,12 @@ function rangeLabel(averageSeconds) {
 function computeDeliverySpeeds(allOrders, { sampleSize = SAMPLE_SIZE } = {}) {
   const result = {};
   for (const networkId of Object.keys(networks)) {
-    const durations = allOrders
-      .filter((order) => order.network === networkId && order.status === "delivered")
-      .map((order) => deliverySeconds(order))
-      .filter((seconds) => seconds !== null && seconds <= MAX_PLAUSIBLE_SECONDS)
-      .slice(0, sampleSize);
-
-    if (durations.length < MIN_SAMPLES) {
-      result[networkId] = { label: DEFAULT_LABEL, averageSeconds: null, sampleSize: durations.length, source: "default" };
-      continue;
-    }
-    const averageSeconds = durations.reduce((sum, value) => sum + value, 0) / durations.length;
     result[networkId] = {
-      label: rangeLabel(averageSeconds),
-      averageText: formatDeliveryDuration(averageSeconds),
-      averageSeconds: Math.round(averageSeconds),
-      sampleSize: durations.length,
-      source: "recent_orders"
+      label: DEFAULT_LABEL,
+      averageText: `${DATAMART_MINUTES} mins`,
+      averageSeconds: DATAMART_MINUTES * 60,
+      sampleSize: Math.max(0, allOrders.filter((order) => order.network === networkId && order.status === "delivered").length),
+      source: "datamart"
     };
   }
   return result;
