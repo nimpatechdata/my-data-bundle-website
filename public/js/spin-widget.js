@@ -66,7 +66,10 @@
       root.addEventListener("click", (event) => { if (event.target === root) root.hidden = true; });
       document.body.appendChild(root);
     } else {
-      document.getElementById("account-inline-spin")?.appendChild(root);
+      const host = document.getElementById("account-inline-spin");
+      if (host) {
+        host.replaceChildren(root);
+      }
     }
   }
 
@@ -150,15 +153,88 @@
       loadStatus().catch(() => {});
       return;
     }
-    const launcher = el("button", "spin-launcher");
-    launcher.type = "button";
-    launcher.setAttribute("aria-label", "Open Spin & Win wheel");
-    launcher.innerHTML = '<span class="spin-launcher__board"><span>1GB</span><span>500MB</span><span>2GB</span><span>SPIN</span></span><strong>Spin &amp; Win</strong>';
-    launcher.setAttribute("aria-haspopup", "dialog");
-    launcher.addEventListener("click", open);
+    const launcher = el("div", "spin-launcher");
+
+    const openButton = el("button", "spin-launcher__open");
+    openButton.type = "button";
+    openButton.setAttribute("aria-label", "Open Spin & Win wheel");
+    openButton.setAttribute("aria-haspopup", "dialog");
+    openButton.innerHTML = '<span class="spin-launcher__board"><span>2GB</span><span>1GB</span><span>3GB</span><span>TRY AGAIN</span></span><strong>Spin &amp; Win</strong>';
+
+    const clearButton = el("button", "spin-launcher__clear", "×");
+    clearButton.type = "button";
+    clearButton.setAttribute("aria-label", "Clear Spin & Win for this visit");
+
+    launcher.append(clearButton, openButton);
+    document.body.appendChild(launcher);
+
+    const POSITION_KEY = "nimpatech-spin-position";
+    let dragging = false;
+    let moved = false;
+    let suppressClick = false;
+    let pointerId = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function clampPosition(left, top) {
+      const rect = launcher.getBoundingRect?.() || launcher.getBoundingClientRect();
+      return {
+        left: Math.min(Math.max(8, left), Math.max(8, window.innerWidth - rect.width - 8)),
+        top: Math.min(Math.max(8, top), Math.max(8, window.innerHeight - rect.height - 8))
+      };
+    }
+
+    function applyPosition(left, top, save = false) {
+      const position = clampPosition(left, top);
+      launcher.style.left = `${position.left}px`;
+      launcher.style.top = `${position.top}px`;
+      launcher.style.bottom = "auto";
+      if (save) {
+        try { localStorage.setItem(POSITION_KEY, JSON.stringify(position)); } catch (_) {}
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || "null");
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) applyPosition(saved.left, saved.top);
+    } catch (_) {}
+
+    openButton.addEventListener("click", () => { if (!suppressClick) open(); });
+    clearButton.addEventListener("click", () => launcher.remove());
+
+    launcher.addEventListener("pointerdown", (event) => {
+      if (event.target === clearButton) return;
+      pointerId = event.pointerId;
+      dragging = true;
+      moved = false;
+      suppressClick = false;
+      const rect = launcher.getBoundingClientRect();
+      offsetX = event.clientX - rect.left;
+      offsetY = event.clientY - rect.top;
+      launcher.setPointerCapture?.(pointerId);
+    });
+
+    launcher.addEventListener("pointermove", (event) => {
+      if (!dragging || event.pointerId !== pointerId) return;
+      moved = true;
+      suppressClick = true;
+      applyPosition(event.clientX - offsetX, event.clientY - offsetY);
+    });
+
+    function endDrag(event) {
+      if (!dragging || event.pointerId !== pointerId) return;
+      dragging = false;
+      if (launcher.hasPointerCapture?.(pointerId)) launcher.releasePointerCapture(pointerId);
+      if (moved) {
+        const rect = launcher.getBoundingClientRect();
+        applyPosition(rect.left, rect.top, true);
+        setTimeout(() => { suppressClick = false; }, 0);
+      }
+    }
+    launcher.addEventListener("pointerup", endDrag);
+    launcher.addEventListener("pointercancel", endDrag);
     // The navigation drawer opens the same modal through this event.
     window.addEventListener("nimpatech:open-spin", open);
-    document.body.appendChild(launcher);
     // Quietly check whether a spin is unlocked so the launcher can highlight it.
     loadStatus().then((status) => { if (status.unlocked) launcher.classList.add("is-unlocked"); }).catch(() => {});
   }

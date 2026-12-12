@@ -37,7 +37,7 @@ test("the overall daily win cap forces Try Again Later", () => {
 });
 
 test("the wheel has the four required segments in order", () => {
-  assert.deepEqual(spinService.WHEEL.map((segment) => segment.label), ["1GB", "2GB", "3GB", "Try Again Later"]);
+  assert.deepEqual(spinService.WHEEL.map((segment) => segment.label), ["2GB", "1GB", "3GB", "Try Again Later"]);
 });
 
 test("the spin day follows Accra calendar time, not server time", () => {

@@ -88,6 +88,8 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
   left: 16px;
   bottom: 16px;
   z-index: 70;
+  width: 152px;
+  touch-action: none;
   border: 0;
   border-radius: 999px;
   background: #f4c400;
@@ -95,8 +97,12 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
   font-weight: 800;
   padding: 12px 18px;
   box-shadow: 0 10px 28px rgba(24, 40, 64, 0.25);
-  cursor: pointer;
+  cursor: grab;
+  text-align: center;
 }
+.spin-launcher:active { cursor: grabbing; }
+.spin-launcher__open { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.spin-launcher__clear { position:absolute; top:-4px; right:-4px; width:28px; height:28px; border:2px solid #fff; border-radius:50%; background:#182840; color:#fff; font-size:17px; line-height:22px; padding:0; cursor:pointer; }
 .spin-launcher__board { width: 112px; height: 112px; border-radius: 50%; display: grid; grid-template-columns: 1fr 1fr; place-items: center; margin: 0 auto 6px; overflow: hidden; border: 5px solid #182840; background: conic-gradient(#182840 0 90deg,#f4c400 90deg 180deg,#fff 180deg 270deg,#16a667 270deg 360deg); }
 .spin-launcher__board span { font-size: 10px; color: #182840; }
 .spin-launcher__board span:nth-child(1), .spin-launcher__board span:nth-child(4) { color: #fff; }

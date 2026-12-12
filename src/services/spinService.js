@@ -19,10 +19,10 @@ const PAID_STATUSES = new Set([
   "delivery_failed"
 ]);
 
-// Wheel segment order is fixed on the storefront: 1GB, 2GB, 3GB, Try Again Later.
+// Wheel segment order is fixed on the storefront: 2GB, 1GB, 3GB, Try Again Later.
 const WHEEL = [
-  { id: "1gb", label: "1GB" },
   { id: "2gb", label: "2GB" },
+  { id: "1gb", label: "1GB" },
   { id: "3gb", label: "3GB" },
   { id: LOSS, label: "Try Again Later" }
 ];
