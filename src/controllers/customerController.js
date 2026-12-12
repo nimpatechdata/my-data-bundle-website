@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const supabase = require("../services/supabaseClient");
 const orders = require("../store/orders");
 const spinService = require("../services/spinService");
@@ -202,13 +203,22 @@ const forgotPassword = safeHandler(async (req, res) => {
       throw httpError("Password reset email is not configured. Add RESEND_API_KEY and RESEND_FROM in Vercel.", 503);
     }
     const origin = publicSiteUrl(req);
+    const requestId = crypto.randomUUID();
     const { data, error } = await supabase.getAdminClient().auth.admin.generateLink({ type: "recovery", email });
     // Unknown emails also end up here. Log it, but answer the same way.
     if (error) {
       console.error("Password reset link not created:", error.status, error.message);
     } else if (data?.properties?.hashed_token) {
+      if (data.user?.id) {
+        const { error: metadataError } = await supabase.getAdminClient().auth.admin.updateUserById(data.user.id, {
+          app_metadata: { password_reset_request_id: requestId }
+        });
+        if (metadataError) {
+          console.error("Password reset request could not be marked:", metadataError.status, metadataError.message);
+        }
+      }
       // The link goes to our own reset page, which verifies the token itself. Supabase's redirect settings are not used.
-      const link = `${origin}/reset-password?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery`;
+      const link = `${origin}/reset-password?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery&request_id=${encodeURIComponent(requestId)}`;
       try {
         await resendService.sendEmail({
           to: email,
@@ -231,9 +241,14 @@ const forgotPassword = safeHandler(async (req, res) => {
 // Called by the reset page with the token hash from the emailed link. Returns a short-lived access token for resetPassword.
 const verifyRecovery = safeHandler(async (req, res) => {
   const tokenHash = String(req.body?.tokenHash || "");
-  if (!tokenHash) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
+  const requestId = String(req.body?.requestId || "");
+  if (!tokenHash || !requestId) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
   const { data, error } = await supabase.getAuthClient().auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
   if (error || !data?.session?.access_token) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
+  const userResult = await supabase.getAdminClient().auth.getUser(data.session.access_token);
+  if (userResult.error || userResult.data?.user?.app_metadata?.password_reset_request_id !== requestId) {
+    throw httpError("A newer password reset link was requested. Use the most recent email.", 400);
+  }
   res.json({ accessToken: data.session.access_token });
 }, "Could not check your reset link.");
 
@@ -248,6 +263,11 @@ const resetPassword = safeHandler(async (req, res) => {
   if (error || !data.user) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
   const { error: updateError } = await admin.auth.admin.updateUserById(data.user.id, { password });
   if (updateError) throw httpError("Could not update your password. Try again.", 400);
+  await admin.auth.admin.updateUserById(data.user.id, {
+    app_metadata: { password_reset_request_id: null }
+  }).catch((metadataError) => {
+    console.error("Could not clear password reset request marker:", metadataError.message);
+  });
   res.json({ message: "Your password has been updated. You can sign in now." });
 }, "Could not reset your password.");
 

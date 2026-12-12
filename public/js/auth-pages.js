@@ -61,10 +61,11 @@
 
     const query = new URLSearchParams(window.location.search);
     const tokenHash = query.get("token_hash");
+    const requestId = query.get("request_id");
     if (tokenHash) {
       // Emailed link: the server checks the token, then the form appears.
       window.history.replaceState(null, "", "/reset-password");
-      post("/api/customers/verify-recovery", { tokenHash })
+      post("/api/customers/verify-recovery", { tokenHash, requestId })
         .then((data) => showResetForm(data.accessToken))
         .catch(invalid);
     } else {
