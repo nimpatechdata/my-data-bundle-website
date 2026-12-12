@@ -16,7 +16,8 @@ async function resolveCustomer(req) {
     return {
       id: data.user.id,
       email: String(data.user.email || "").toLowerCase(),
-      name: String(data.user.user_metadata?.full_name || "Customer").trim() || "Customer"
+      name: String(data.user.user_metadata?.full_name || "Customer").trim() || "Customer",
+      phone: String(data.user.user_metadata?.phone || "").trim()
     };
   } catch {
     return null;

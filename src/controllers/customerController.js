@@ -163,10 +163,14 @@ function statusBadge(status) {
   return { key: "processing", label: "Processing" };
 }
 
-// Only orders this account placed (or that were placed with its email) are visible.
+// Include every order linked by account ID, email, or the customer's checkout phone.
 function ownedBy(order, customer) {
   if (order.accountUserId && order.accountUserId === customer.id) return true;
-  return Boolean(customer.email) && String(order.accountEmail || order.email || "").toLowerCase() === customer.email;
+  if (customer.email && String(order.accountEmail || order.email || "").toLowerCase() === customer.email) return true;
+
+  const customerPhone = normalizeGhanaNumber(customer.phone);
+  const orderPhone = normalizeGhanaNumber(order.phone);
+  return Boolean(customerPhone && orderPhone && isValidGhanaMobile(customerPhone) && customerPhone === orderPhone);
 }
 
 function publicCustomerOrder(order) {
@@ -206,6 +210,22 @@ const listOrders = safeHandler(async (req, res) => {
   const queryPhone = normalizeGhanaNumber(query);
   const allOrders = await orders.listOrders();
   let customerOrders = allOrders.filter((order) => ownedBy(order, customer));
+
+  const matchesToBind = allOrders.filter((order) => {
+    if (order.accountUserId) return false;
+    const customerPhone = normalizeGhanaNumber(customer.phone);
+    const orderPhone = normalizeGhanaNumber(order.phone);
+    const emailMatches = Boolean(customer.email && String(order.accountEmail || order.email || "").toLowerCase() === customer.email);
+    const phoneMatches = Boolean(customerPhone && orderPhone && customerPhone === orderPhone);
+    return emailMatches || phoneMatches;
+  });
+  if (matchesToBind.length) {
+    await Promise.all(matchesToBind.map((order) => orders.updateOrder(order.id, {
+      accountUserId: customer.id,
+      accountEmail: customer.email
+    })));
+  }
+
   if (query) {
     const needle = query.toLowerCase();
     customerOrders = customerOrders.filter((order) =>
