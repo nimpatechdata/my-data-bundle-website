@@ -92,7 +92,7 @@ async function submitAccountForm(event, endpoint, messageId) {
       showTab("signin");
       document.getElementById("signin-email").value = result.email || body.email || "";
       document.getElementById("signin-password").focus();
-      setMessage("signin-message", "This email already has an account. Enter your password to sign in.", true);
+      setMessage("signin-message", "This email already has an account, so the password you just chose was not saved. Sign in with your existing password, or use Forgot password below.", true);
       return;
     }
     if (!response.ok) throw new Error(result.error || "Could not complete this request.");
