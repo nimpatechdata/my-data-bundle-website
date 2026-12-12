@@ -259,6 +259,7 @@ const defaultSiteSettings = {
   supportPhone: "0533323096",
   whatsappNumber: "233533323096",
   verificationNumber: "",
+  uiEditor: null,
   theme: "yellow"
 };
 
@@ -291,6 +292,7 @@ async function updateSiteSettings(req, res) {
     supportPhone: String(req.body?.supportPhone || "").replace(/\D/g, "").slice(0, 15),
     whatsappNumber: String(req.body?.whatsappNumber || "").replace(/\D/g, "").slice(0, 15),
     verificationNumber: String(req.body?.verificationNumber || "").replace(/\D/g, "").slice(0, 15),
+    uiEditor: req.body?.uiEditor && typeof req.body.uiEditor === "object" ? req.body.uiEditor : (current?.site_settings?.uiEditor || null),
     theme: allowedThemes.has(req.body?.theme) ? req.body.theme : "yellow",
     heroHeadline: String(req.body?.heroHeadline || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120),
     heroSubtext: String(req.body?.heroSubtext || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 240),

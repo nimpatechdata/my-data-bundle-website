@@ -197,6 +197,22 @@
     </form>`;
   dashboard.appendChild(contentPanel);
 
+  // ---- Drag-and-drop interface editor ---------------------------------------
+  const interfacePanel = document.createElement("div");
+  interfacePanel.className = "panel interface-editor-panel";
+  interfacePanel.innerHTML = `
+    <div class="admin-table-tools"><h2>Homepage drag &amp; drop editor</h2><button class="btn btn-ghost" type="button" data-interface-open>Open editor</button></div>
+    <p class="lead">Edit homepage text and images, show or hide sections, and drag major sections into a new order. Save inside the editor to publish.</p>
+    <iframe id="interface-editor-preview" title="Live homepage interface editor" style="display:none;width:100%;height:min(720px,75vh);border:1px solid #dfe5ec;border-radius:8px;background:white"></iframe>
+    <p class="error" id="interface-editor-error" role="status"></p>`;
+  dashboard.appendChild(interfacePanel);
+
+  interfacePanel.querySelector("[data-interface-open]").addEventListener("click", () => {
+    const iframe = document.getElementById("interface-editor-preview");
+    iframe.src = "/?ui-editor=1&editor-preview=" + Date.now();
+    iframe.style.display = "block";
+  });
+
   let currentSettings = null;
 
   async function loadContent() {
