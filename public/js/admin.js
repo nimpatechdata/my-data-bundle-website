@@ -26,6 +26,11 @@ document.getElementById("refresh-prices").addEventListener("click", () => loadPr
 function escapeHtml(value) { return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character])); }
 function formatDate(value) { return value ? new Date(value).toLocaleString("en-GH") : "—"; }
 // Unpaid or already-delivered orders cannot be overridden; the server enforces the same rules.
+function resendFailedButton(order) {
+  if (!order.paymentPaid || order.status !== "delivery_failed") return "";
+  return `<button class="btn btn-ghost resend-order-btn" type="button" data-resend-order-id="${escapeHtml(order.id)}">Resend to provider</button>`;
+}
+
 function markDeliveredButton(order) {
   const blocked = ["delivered", "awaiting_payment", "payment_failed", "demo_pending"].includes(order.status);
   const reason = order.status === "delivered" ? "Already delivered" : blocked ? "Only paid orders can be marked delivered" : "Mark as delivered without sending data to the provider";
@@ -52,12 +57,31 @@ async function loadOrders() {
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "Could not load orders.");
   document.getElementById("admin-stats").innerHTML = Object.entries(data.summary).map(([key, value]) => `<article><span>${escapeHtml(statusLabels[key] || key)}</span><strong>${value}</strong></article>`).join("");
-  document.getElementById("orders-body").innerHTML = data.orders.map((order) => `<tr><td>${formatDate(order.createdAt)}</td><td><strong>${escapeHtml(order.customerName || "Name not recorded")}</strong><small>${escapeHtml(order.phone)}</small></td><td>${escapeHtml(order.network)} · ${escapeHtml(order.size)}</td><td>GHS ${Number(order.priceGhs || 0).toFixed(2)}</td><td>${order.paymentPaid ? "Paid" : "Not paid"}</td><td><span class="status-pill ${escapeHtml(order.status)}">${escapeHtml(statusLabels[order.status] || order.status)}</span><small>${escapeHtml(order.deliveryStatus || "—")}</small>${order.deliveryMessage ? `<small>${escapeHtml(order.deliveryMessage)}</small>` : ""}<small>${escapeHtml(etaText(order))}</small></td><td><code>${escapeHtml(order.orderReference)}</code>${order.providerOrderReference ? `<small>Datamart: ${escapeHtml(order.providerOrderReference)}</small>` : ""}${order.providerTransactionReference ? `<small>Transaction: ${escapeHtml(order.providerTransactionReference)}</small>` : ""}</td><td>${markDeliveredButton(order)}</td></tr>`).join("");
+  document.getElementById("orders-body").innerHTML = data.orders.map((order) => `<tr><td>${formatDate(order.createdAt)}</td><td><strong>${escapeHtml(order.customerName || "Name not recorded")}</strong><small>${escapeHtml(order.phone)}</small></td><td>${escapeHtml(order.network)} · ${escapeHtml(order.size)}</td><td>GHS ${Number(order.priceGhs || 0).toFixed(2)}</td><td>${order.paymentPaid ? "Paid" : "Not paid"}</td><td><span class="status-pill ${escapeHtml(order.status)}">${escapeHtml(statusLabels[order.status] || order.status)}</span><small>${escapeHtml(order.deliveryStatus || "—")}</small>${order.deliveryMessage ? `<small>${escapeHtml(order.deliveryMessage)}</small>` : ""}<small>${escapeHtml(etaText(order))}</small></td><td><code>${escapeHtml(order.orderReference)}</code>${order.providerOrderReference ? `<small>Datamart: ${escapeHtml(order.providerOrderReference)}</small>` : ""}${order.providerTransactionReference ? `<small>Transaction: ${escapeHtml(order.providerTransactionReference)}</small>` : ""}</td><td>${resendFailedButton(order)}${markDeliveredButton(order)}</td></tr>`).join("");
   const deliveredNow = new Set(data.orders.filter((order) => order.delivered).map((order) => order.id));
   if (!firstOrderLoad) data.orders.filter((order) => order.delivered && !previousDelivered.has(order.id)).forEach(notifyDelivered);
   previousDelivered = deliveredNow;
   firstOrderLoad = false;
   if (!dashboardError.textContent.startsWith("Order ")) dashboardError.textContent = "";
+
+  document.querySelectorAll("[data-resend-order-id]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      if (!window.confirm("Resend this paid failed order to the provider?")) return;
+      button.disabled = true;
+      button.textContent = "Resending…";
+      try {
+        const response = await fetch(`/api/admin/orders/${encodeURIComponent(button.dataset.resendOrderId)}/resend`, { method: "POST", headers: { "Content-Type": "application/json" } });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Could not resend order.");
+        dashboardError.textContent = `Order resent successfully. Current status: ${statusLabels[result.order.status] || result.order.status}.`;
+        await loadOrders();
+      } catch (error) {
+        dashboardError.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Resend to provider";
+      }
+    });
+  });
 }
 document.getElementById("password-form").addEventListener("submit", async (event) => { event.preventDefault(); const message = document.getElementById("password-error"); const newPassword = document.getElementById("new-password").value; if (newPassword !== document.getElementById("confirm-password").value) { message.textContent = "New passwords do not match."; return; } const response = await fetch("/api/admin/password", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword: document.getElementById("current-password").value, newPassword }) }); const result = await response.json(); message.textContent = response.ok ? "Password updated successfully." : result.error || "Could not update password."; if (response.ok) event.target.reset(); });
 setInterval(() => { if (!dashboard.hidden) loadOrders().catch((error) => { dashboardError.textContent = error.message; }); }, 30000);

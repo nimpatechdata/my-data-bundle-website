@@ -3,6 +3,7 @@ const orders = require("../store/orders");
 const spinService = require("../services/spinService");
 const bannerService = require("../services/bannerService");
 const notificationService = require("../services/notificationService");
+const vtuService = require("../services/vtuService");
 
 const AUDIT_TABLE = "storefront_order_audit";
 
@@ -83,6 +84,45 @@ async function markDelivered(req, res) {
     return res.json({ order: { id: updated.id, status: updated.status, previousStatus, deliveredAt: at } });
   } catch (error) {
     return errorResponse(res, error, "Could not mark the order as delivered.");
+  }
+}
+
+async function resendFailedOrder(req, res) {
+  try {
+    const id = String(req.params.id || "");
+    const order = await orders.getOrder(id);
+    if (!order) return res.status(404).json({ error: "Order not found." });
+    if (!order.payment?.paid) return res.status(409).json({ error: "Only paid failed orders can be resent." });
+    if (order.status !== "delivery_failed") return res.status(409).json({ error: "Only failed deliveries can be resent." });
+
+    const at = new Date().toISOString();
+    const previousStatus = order.status;
+    const adminEmail = req.admin?.email || null;
+    const delivery = await vtuService.deliverBundle(order);
+
+    const updated = await orders.updateOrderIfStatus(id, previousStatus, {
+      status: delivery.failed ? "delivery_failed" : delivery.delivered ? "delivered" : "paid_awaiting_delivery",
+      delivery: {
+        ...(order.delivery || {}),
+        provider: delivery.provider || process.env.VTU_PROVIDER || "provider",
+        providerReference: delivery.providerReference || order.delivery?.providerReference || null,
+        providerOrderReference: delivery.providerOrderReference || order.delivery?.providerOrderReference || null,
+        providerStatus: delivery.providerStatus || "RESENT",
+        delivered: Boolean(delivery.delivered),
+        failed: Boolean(delivery.failed),
+        startedAt: at,
+        deliveredAt: delivery.delivered ? at : null,
+        message: delivery.failed ? delivery.message || "Delivery failed after admin resend." : "Resent to provider by an admin.",
+        raw: delivery.raw || order.delivery?.raw || null,
+        resendHistory: [...(order.delivery?.resendHistory || []), { adminEmail, at }]
+      }
+    });
+    if (!updated) return res.status(409).json({ error: "The order changed while resend was being submitted. Refresh and try again." });
+
+    await recordAudit({ orderId: id, action: "resend_to_provider", adminEmail, previousStatus, newStatus: updated.status, note: "Resent failed paid order to the delivery provider.", at });
+    return res.json({ order: { id: updated.id, status: updated.status, providerStatus: updated.delivery?.providerStatus || "RESENT" } });
+  } catch (error) {
+    return errorResponse(res, error, "Could not resend the failed order.");
   }
 }
 
@@ -218,6 +258,7 @@ module.exports = {
   MARKABLE_STATUSES,
   markDeliveredBlocker,
   markDelivered,
+  resendFailedOrder,
   listOrderAudit,
   getSpin,
   saveSpin,

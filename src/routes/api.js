@@ -98,6 +98,7 @@ router.post("/admin/blog", adminController.requireAdmin, safeRoute(blogControlle
 router.put("/admin/blog/:id", adminController.requireAdmin, safeRoute(blogController.update));
 router.delete("/admin/blog/:id", adminController.requireAdmin, safeRoute(blogController.remove));
 router.post("/admin/orders/:id/mark-delivered", adminController.requireAdmin, safeRoute(adminFeaturesController.markDelivered));
+router.post("/admin/orders/:id/resend", adminController.requireAdmin, safeRoute(adminFeaturesController.resendFailedOrder));
 router.get("/admin/orders/audit", adminController.requireAdmin, safeRoute(adminFeaturesController.listOrderAudit));
 router.get("/admin/spin", adminController.requireAdmin, safeRoute(adminFeaturesController.getSpin));
 router.put("/admin/spin", adminController.requireAdmin, safeRoute(adminFeaturesController.saveSpin));
