@@ -47,9 +47,18 @@
     pointer.setAttribute("aria-hidden", "true");
     wheel = el("div", "spin-wheel");
     wheel.style.background = "conic-gradient(#f4c400 0 90deg, #182840 90deg 180deg, #ffffff 180deg 270deg, #e60000 270deg 360deg)";
+    const labelPositions = [
+      { left: 72, top: 25 },
+      { left: 72, top: 75 },
+      { left: 28, top: 75 },
+      { left: 28, top: 25 }
+    ];
     segments.forEach((segment, index) => {
       const label = el("span", "spin-wheel__label", segment.label);
-      label.style.transform = `rotate(${index * 90 + 45}deg) translateY(-34%)`;
+      const position = labelPositions[index] || labelPositions[0];
+      label.style.left = `${position.left}%`;
+      label.style.top = `${position.top}%`;
+      label.style.transform = "translate(-50%, -50%)";
       wheel.appendChild(label);
     });
     stage.append(pointer, wheel);
