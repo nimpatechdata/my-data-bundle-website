@@ -42,6 +42,7 @@ function showSignedIn(user) {
   document.getElementById("profile-phone").value = user.phone || "";
   document.getElementById("account-spin-board")?.classList.add("is-signed-in");
   loadCustomerOrders();
+  startDeliveryEstimateTracker();
   if (window.location.hash === "#profile") requestAnimationFrame(() => document.getElementById("profile")?.scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
@@ -56,6 +57,54 @@ function customerDeliveryTime(order) {
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
 }
+let deliveryEstimateTimer = null;
+
+function formatEstimateSeconds(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  const minutes = Math.floor(total / 60);
+  const remaining = total % 60;
+  return minutes ? `${minutes} min ${remaining}s` : `${remaining}s`;
+}
+
+async function updateDeliveryEstimateTracker() {
+  const value = document.getElementById("delivery-estimate-value");
+  const detail = document.getElementById("delivery-estimate-detail");
+  if (!value || !detail) return;
+
+  try {
+    const speedsResponse = await fetch("/api/delivery-speed", { headers: { Accept: "application/json", "Cache-Control": "no-store" } });
+    const speeds = await speedsResponse.json().catch(() => ({ networks: {} }));
+    const pending = customerOrders.find((order) => order.status !== "delivered" && order.status !== "failed");
+
+    if (!pending) {
+      value.textContent = "All recent deliveries complete";
+      detail.textContent = "Waiting for the next active order";
+      return;
+    }
+
+    const estimatedMinutes = Number(pending.estimatedMinutes || 5);
+    const startedAt = pending.delivery?.startedAt || pending.createdAt;
+    const elapsedSeconds = startedAt ? Math.max(0, (Date.now() - new Date(startedAt).getTime()) / 1000) : 0;
+    const remainingSeconds = Math.max(0, estimatedMinutes * 60 - elapsedSeconds);
+    const network = String(pending.network || pending.networkName || "").toLowerCase().replace(/[^a-z]/g, "");
+    const liveSpeed = speeds.networks?.[network];
+    const liveMinutes = liveSpeed?.averageSeconds ? liveSpeed.averageSeconds / 60 : estimatedMinutes;
+    const liveRemaining = pending.status === "delivered" ? 0 : Math.max(remainingSeconds, liveMinutes ? liveMinutes * 60 - elapsedSeconds : 0);
+
+    value.textContent = liveRemaining <= 0 ? "Delivery should complete now" : `Estimated ${formatEstimateSeconds(liveRemaining)}`;
+    detail.textContent = pending.status === "processing" ? `Tracking ${pending.reference} live` : `Tracking order ${pending.reference} live`;
+  } catch (_) {
+    value.textContent = "Estimated time updating";
+    detail.textContent = "Live tracker will retry automatically";
+  }
+}
+
+function startDeliveryEstimateTracker() {
+  if (deliveryEstimateTimer) clearInterval(deliveryEstimateTimer);
+  updateDeliveryEstimateTracker();
+  deliveryEstimateTimer = setInterval(updateDeliveryEstimateTracker, 3000);
+}
+
 let recentFilter = "all";
 function renderCustomerOrders() {
   const target = document.getElementById("customer-orders-list");

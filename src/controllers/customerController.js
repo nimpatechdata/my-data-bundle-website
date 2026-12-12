@@ -190,6 +190,8 @@ function publicCustomerOrder(order) {
       failed: Boolean(order.delivery.failed),
       startedAt: order.delivery.startedAt || order.createdAt,
       deliveredAt: order.delivery.deliveredAt || null,
+      estimatedMinutes: order.delivery.estimatedMinutes ?? null,
+      estimatedDeliveryAt: order.delivery.estimatedDeliveryAt || null,
       message: order.delivery.message || null
     } : null
   };
