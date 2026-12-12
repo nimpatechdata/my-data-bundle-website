@@ -78,8 +78,11 @@ function openPurchaseDialog(network, bundle) {
   errorEl.textContent = "";
   errorEl.dataset.phoneError = "";
   setPayingState(false);
-  if (!dialog.open) dialog.showModal();
-  nameInput.focus();
+  if (!dialog.open) {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  nameInput.focus({ preventScroll: true });
 }
 
 function renderBundles() {
@@ -240,7 +243,7 @@ form.addEventListener("submit", async (event) => {
   }
   if (!nameInput.value.trim()) {
     errorEl.textContent = "Enter your name to continue.";
-    nameInput.focus();
+    nameInput.focus({ preventScroll: true });
     return;
   }
   setPayingState(true);

@@ -49,7 +49,8 @@
         errorMessage.textContent = "";
         form.reset();
         dialog.showModal();
-        nameInput.focus();
+        dialog.scrollTop = 0;
+        nameInput.focus({ preventScroll: true });
       });
 
       const label = document.createElement("span");
