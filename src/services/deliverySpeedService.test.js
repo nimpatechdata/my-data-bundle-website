@@ -26,20 +26,20 @@ test("computes exact delivery duration from timestamps", () => {
   assert.equal(deliverySeconds({ status: "processing", createdAt: "2026-01-01T00:00:00Z" }), null);
 });
 
-test("uses the exact Datamart estimate for every network", () => {
-  const speeds = computeDeliverySpeeds([delivered("mtn", 60), delivered("mtn", 90)]);
+test("uses MTN live timing and instant Telecel/AirtelTigo labels", async () => {
+  const speeds = await computeDeliverySpeeds([delivered("mtn", 60), delivered("mtn", 90)]);
   assert.equal(speeds.mtn.source, "datamart");
-  assert.equal(speeds.mtn.label, "5 mins");
-  assert.equal(speeds.telecel.label, "5 mins");
-  assert.equal(speeds.airteltigo.label, "5 mins");
+  assert.equal(speeds.telecel.label, "Instant");
+  assert.equal(speeds.airteltigo.label, "Instant");
 });
 
-test("Datamart estimate stays identical for all networks", () => {
+test("AirtelTigo and Telecel remain instant regardless of order history", async () => {
   const orders = [60, 90, 120].map((seconds, index) => delivered("telecel", seconds, index));
-  const speeds = computeDeliverySpeeds(orders);
-  assert.equal(speeds.telecel.source, "datamart");
-  assert.equal(speeds.telecel.averageSeconds, 300);
-  assert.equal(speeds.airteltigo.averageSeconds, 300);
+  const speeds = await computeDeliverySpeeds(orders);
+  assert.equal(speeds.telecel.source, "provider");
+  assert.equal(speeds.airteltigo.source, "provider");
+  assert.equal(speeds.telecel.averageSeconds, 0);
+  assert.equal(speeds.airteltigo.averageSeconds, 0);
 });
 
 test("rangeLabel handles sub-minute averages", () => {

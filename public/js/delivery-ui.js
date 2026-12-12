@@ -61,12 +61,9 @@
     return speedsPromise;
   }
 
-  // Badge text uses the exact Datamart delivery estimate for every network.
+  // Badge text: MTN follows the live Datamart estimate; Telecel/AirtelTigo are Instant.
   function speedText(speed) {
-    const minutes = String(speed?.label || "5 mins")
-      .replace(/\s*mins?$/i, "")
-      .trim();
-    return `Datamart · ${minutes || "5"} mins`;
+    return speed?.label === "Instant" ? "Instant" : `${speed?.label || "5 mins"}`;
   }
 
   function createSpeedBadge(networkId, speed) {
@@ -130,9 +127,18 @@
     phoneNetworkError
   };
 
+  async function refreshSpeedBadges() {
+    speedsPromise = null;
+    await hydrateSpeedBadges();
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => hydrateSpeedBadges());
+    document.addEventListener("DOMContentLoaded", () => {
+      hydrateSpeedBadges();
+      setInterval(refreshSpeedBadges, 3000);
+    });
   } else {
     hydrateSpeedBadges();
+    setInterval(refreshSpeedBadges, 3000);
   }
 })();
