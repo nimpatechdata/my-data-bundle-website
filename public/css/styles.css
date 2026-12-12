@@ -1376,6 +1376,22 @@ footer {
   left: 0;
 }
 
+.support-widget__controls { position:relative; pointer-events:auto; touch-action:none; }
+.support-widget.is-hidden .support-widget__controls { display:none; }
+.support-widget__edge {
+  position:fixed;
+  z-index:1099;
+  display:none;
+  width:12px;
+  height:86px;
+  border:0;
+  background:#25d366;
+  box-shadow:0 0 18px rgba(37,211,102,.85);
+  pointer-events:none;
+}
+.support-widget.is-hidden .support-widget__edge { display:block; }
+.support-widget.is-hidden + .support-widget__edge { display:block; }
+.support-hide { position:absolute; z-index:2; top:-8px; right:-8px; width:26px; height:26px; border:2px solid #fff; border-radius:50%; background:#182840; color:#fff; font-size:16px; line-height:20px; cursor:pointer; }
 .support-launcher {
   position: relative;
   z-index: 20;

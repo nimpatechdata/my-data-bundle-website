@@ -7,9 +7,13 @@ const supportRoot = document.createElement("div");
 supportRoot.className = "support-widget";
 supportRoot.id = "support-widget";
 supportRoot.innerHTML = `
-  <button class="support-launcher" type="button" aria-expanded="false" aria-controls="support-panel">
-    <span class="support-launcher__icon" aria-hidden="true">◌</span> Contact &amp; Support
-  </button>
+  <div class="support-widget__controls">
+    <button class="support-launcher" type="button" aria-label="Follow us on WhatsApp Channel">
+      <span class="support-launcher__icon" aria-hidden="true">◉</span>
+      <span>Follow us on WhatsApp Channel</span>
+    </button>
+    <button class="support-hide" type="button" aria-label="Hide WhatsApp Channel launcher">×</button>
+  </div>
   <section class="support-panel" id="support-panel" aria-labelledby="support-title" hidden>
     <header class="support-panel__head">
       <div><h2 id="support-title">Contact &amp; Support</h2><p>Talk to our team or get quick help.</p></div>
@@ -51,6 +55,7 @@ fetch("/api/site-settings").then((response) => response.ok ? response.json() : n
 }).catch(() => {});
 
 const supportLauncher = supportRoot.querySelector(".support-launcher");
+const supportHide = supportRoot.querySelector(".support-hide");
 const supportPanel = supportRoot.querySelector(".support-panel");
 const supportClose = supportRoot.querySelector(".support-close");
 const chatLog = supportRoot.querySelector(".support-chat-log");
@@ -111,7 +116,7 @@ supportRoot.querySelector(".support-form").addEventListener("submit", (event) =>
 // ---------- Draggable launcher ----------
 // The launcher can be dragged anywhere on screen. Its position is remembered,
 // clamped to the viewport on resize, and the panel opens on whichever side has room.
-const POSITION_KEY = "nimpatech-support-position";
+const POSITION_KEY = "nimpatech-channel-position";
 const EDGE_GAP = 10;
 const DRAG_THRESHOLD = 6;
 let suppressNextClick = false;
@@ -233,7 +238,39 @@ supportLauncher.addEventListener("click", () => {
     suppressNextClick = false;
     return;
   }
-  setSupportOpen(supportPanel.hidden);
+  window.open("https://whatsapp.com/channel/0029VbDe7YwIHphPAs75Yk0y", "_blank", "noopener,noreferrer");
+});
+
+const edgeSignal = document.createElement("button");
+edgeSignal.type = "button";
+edgeSignal.className = "support-widget__edge";
+edgeSignal.setAttribute("aria-label", "Show WhatsApp Channel launcher");
+edgeSignal.addEventListener("click", () => {
+  supportRoot.classList.remove("is-hidden");
+  try { localStorage.removeItem("nimpatech-channel-hidden"); } catch (_) {}
+});
+document.body.appendChild(edgeSignal);
+
+function updateEdgeSignal() {
+  if (!supportRoot.classList.contains("is-hidden")) {
+    edgeSignal.style.display = "none";
+    return;
+  }
+  const rect = supportRoot.getBoundingClientRect();
+  const positionLeft = currentPos?.x ?? rect.left;
+  const positionTop = currentPos?.y ?? rect.top;
+  const leftEdge = positionLeft < window.innerWidth / 2;
+  edgeSignal.style.display = "block";
+  edgeSignal.style.left = leftEdge ? "0" : "auto";
+  edgeSignal.style.right = leftEdge ? "auto" : "0";
+  edgeSignal.style.top = `${Math.min(Math.max(10, positionTop), window.innerHeight - 96)}px`;
+  edgeSignal.style.borderRadius = leftEdge ? "0 8px 8px 0" : "8px 0 0 8px";
+}
+
+supportHide.addEventListener("click", () => {
+  supportRoot.classList.add("is-hidden");
+  try { localStorage.setItem("nimpatech-channel-hidden", "1"); } catch (_) {}
+  updateEdgeSignal();
 });
 
 // Keyboard users can move the launcher with the arrow keys.
@@ -251,3 +288,10 @@ window.addEventListener("resize", () => {
 });
 
 restorePosition();
+try {
+  if (localStorage.getItem("nimpatech-channel-hidden") === "1") {
+    supportRoot.classList.add("is-hidden");
+  }
+} catch (_) {}
+updateEdgeSignal();
+window.addEventListener("resize", updateEdgeSignal);
