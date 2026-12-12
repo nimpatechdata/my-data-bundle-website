@@ -88,6 +88,12 @@
   }
 
   function guestContent() {
+    const auth = el("div", "nav-drawer__auth");
+    auth.append(
+      link("/account.html", "Sign In", { className: "nav-drawer__cta nav-drawer__cta--primary" }),
+      link("/account.html#signup", "Sign Up", { className: "nav-drawer__cta nav-drawer__cta--secondary" })
+    );
+
     const shop = [
       link("/checkout.html", "Buy Data Bundles"),
       link("/checkout.html?category=always-instant", "890MB Always Instant", { badge: "Instant", badgeTone: "emerald" }),
@@ -102,7 +108,7 @@
       document.querySelector("[data-open-support]:not(.nav-drawer__link)")?.click();
       if (!document.querySelector("[data-open-support]:not(.nav-drawer__link)")) window.dispatchEvent(new CustomEvent("nimpatech:open-support"));
     } });
-    return [section("Shop", shop), section("Help", [support])];
+    return [auth, section("Shop", shop), section("Help", [support])];
   }
 
   function profileCard(user, role) {
