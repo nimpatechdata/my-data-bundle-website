@@ -17,7 +17,7 @@ supportRoot.innerHTML = `
     </header>
     <div class="support-panel__body">
       <div class="support-buttons">
-        <a class="support-link support-link--whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent(supportMessage)}">WhatsApp support</a>
+        <button class="support-link support-link--whatsapp" type="button" data-support-bot="whatsapp">Continue to WhatsApp</button>
         <a class="support-link" target="_blank" rel="noopener noreferrer" href="${channelUrl}">Join WhatsApp channel</a>
       </div>
       <p class="support-direct">Direct support <a href="tel:+${whatsappNumber}">+${whatsappNumber}</a></p>
@@ -45,7 +45,7 @@ fetch("/api/site-settings").then((response) => response.ok ? response.json() : n
   supportNumber = settings.supportPhone || supportNumber;
   whatsappNumber = settings.whatsappNumber || whatsappNumber;
   const message = settings.siteName ? `Hello ${settings.siteName}, I need help with a data bundle order.` : supportMessage;
-  supportRoot.querySelector(".support-link--whatsapp").href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  supportRoot.querySelector(".support-link--whatsapp").dataset.whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
   supportRoot.querySelector(".support-direct a").href = `tel:+${whatsappNumber}`;
   supportRoot.querySelector(".support-direct a").textContent = `+${whatsappNumber}`;
 }).catch(() => {});
@@ -70,6 +70,10 @@ document.addEventListener("click", (event) => {
   setSupportOpen(true);
 });
 supportClose.addEventListener("click", () => setSupportOpen(false));
+supportRoot.querySelector("[data-support-bot='whatsapp']")?.addEventListener("click", (event) => {
+  const url = event.currentTarget.dataset.whatsappUrl;
+  if (url) window.open(url, "_blank", "noopener,noreferrer");
+});
 window.addEventListener("nimpatech:open-support", () => setSupportOpen(true));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !supportPanel.hidden) setSupportOpen(false);

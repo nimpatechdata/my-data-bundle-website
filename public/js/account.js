@@ -37,6 +37,7 @@ function showSignedIn(user) {
   document.getElementById("profile-phone").value = user.phone || "";
   document.getElementById("account-spin-board")?.classList.add("is-signed-in");
   loadCustomerOrders();
+  if (window.location.hash === "#profile") requestAnimationFrame(() => document.getElementById("profile")?.scrollIntoView({ behavior: "smooth", block: "start" }));
 }
 
 let customerOrders = [];
@@ -147,15 +148,18 @@ document.getElementById("profile-form").addEventListener("submit", async (event)
     button.disabled = false;
   }
 });
-document.getElementById("account-spin-button")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("nimpatech:open-spin")));
-
 function nextDestination() {
   const next = new URLSearchParams(window.location.search).get("next") || "";
   return next.startsWith("/") && !next.startsWith("//") ? next : null;
 }
 
 const existingSession = getCustomerSession();
-if (existingSession?.user) showSignedIn(existingSession.user);
-else if (window.location.hash === "#signup") showTab("signup");
+if (existingSession?.accessToken) {
+  showSignedIn(existingSession.user);
+  Session.authFetch("/api/customers/me")
+    .then((response) => response?.ok ? response.json() : null)
+    .then((data) => { if (data?.user) showSignedIn(data.user); })
+    .catch(() => {});
+} else if (window.location.hash === "#signup") showTab("signup");
 setInterval(() => { if (!signedInPanel.hidden) { renderCustomerOrders(); loadCustomerOrders().catch(() => {}); } }, 15_000);
 setInterval(() => { if (!signedInPanel.hidden && customerOrders.length) renderCustomerOrders(); }, 1_000);

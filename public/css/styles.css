@@ -1475,6 +1475,9 @@ footer {
 
 .support-link {
   min-height: 42px;
+  width: 100%;
+  font-family: inherit;
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;

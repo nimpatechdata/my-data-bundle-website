@@ -21,19 +21,22 @@
   let spinButton = null;
   let rotation = 0;
   let busy = false;
+  let inlineAccount = false;
 
-  function buildUi(segments) {
-    root = el("div", "spin-modal");
-    root.hidden = true;
+  function buildUi(segments, inline = false) {
+    root = el("div", inline ? "spin-inline-board" : "spin-modal");
+    root.hidden = !inline;
     const card = el("div", "spin-modal__card");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "spin-title");
 
-    const close = el("button", "spin-modal__close", "×");
-    close.type = "button";
-    close.setAttribute("aria-label", "Close Spin & Win");
-    close.addEventListener("click", () => { root.hidden = true; });
+    const close = inline ? null : el("button", "spin-modal__close", "×");
+    if (close) {
+      close.type = "button";
+      close.setAttribute("aria-label", "Close Spin & Win");
+      close.addEventListener("click", () => { root.hidden = true; });
+    }
 
     const title = el("h2", "spin-modal__title", "Spin & Win");
     title.id = "spin-title";
@@ -57,10 +60,14 @@
     resultLine = el("p", "spin-modal__result");
     resultLine.setAttribute("role", "status");
 
-    card.append(close, title, statusLine, stage, spinButton, resultLine);
+    card.append(...(close ? [close] : []), title, statusLine, stage, spinButton, resultLine);
     root.appendChild(card);
-    root.addEventListener("click", (event) => { if (event.target === root) root.hidden = true; });
-    document.body.appendChild(root);
+    if (!inline) {
+      root.addEventListener("click", (event) => { if (event.target === root) root.hidden = true; });
+      document.body.appendChild(root);
+    } else {
+      document.getElementById("account-inline-spin")?.appendChild(root);
+    }
   }
 
   function renderStatus(status) {
@@ -95,7 +102,7 @@
     if (!response) throw new Error("Sign in to play Spin & Win.");
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Could not load Spin & Win.");
-    if (!wheel) buildUi(data.wheel || []);
+    if (!wheel) buildUi(data.wheel || [], inlineAccount);
     renderStatus(data);
     return data;
   }
@@ -139,12 +146,14 @@
   function mount() {
     if (!token()) return;
     if (window.location.pathname === "/account.html") {
-      window.addEventListener("nimpatech:open-spin", open);
+      inlineAccount = true;
       loadStatus().catch(() => {});
       return;
     }
-    const launcher = el("button", "spin-launcher", "Spin & Win");
+    const launcher = el("button", "spin-launcher");
     launcher.type = "button";
+    launcher.setAttribute("aria-label", "Open Spin & Win wheel");
+    launcher.innerHTML = '<span class="spin-launcher__board"><span>1GB</span><span>500MB</span><span>2GB</span><span>SPIN</span></span><strong>Spin &amp; Win</strong>';
     launcher.setAttribute("aria-haspopup", "dialog");
     launcher.addEventListener("click", open);
     // The navigation drawer opens the same modal through this event.
