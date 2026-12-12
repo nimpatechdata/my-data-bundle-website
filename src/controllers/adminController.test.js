@@ -37,15 +37,24 @@ function makeAdminClient() {
       let action = "select";
       let values;
       const builder = {
-        select() { action = "select"; return builder; },
+        select(columns) {
+          action = "select";
+          if (profileSchemaError && String(columns || "").includes("membership_source")) {
+            return { limit: async () => ({ data: null, error: profileSchemaError }) };
+          }
+          return builder;
+        },
         insert(nextValues) { action = "insert"; values = nextValues; return builder; },
         update(nextValues) { action = "update"; values = nextValues; return builder; },
         eq() { return builder; },
         limit() { return builder; },
         async maybeSingle() { return { data: profileRow, error: null }; },
         then(resolve, reject) {
-          if (action === "insert" || action === "update") profileRow = { ...profileRow, ...values };
-          return Promise.resolve({ error: profileSchemaError }).then(resolve, reject);
+          if (action === "insert" || action === "update") {
+            profileRow = { ...profileRow, ...values };
+            return Promise.resolve({ error: null }).then(resolve, reject);
+          }
+          return Promise.resolve({ error: null }).then(resolve, reject);
         }
       };
       return builder;
@@ -141,7 +150,7 @@ test("admin reseller action validates submitted details", async () => {
   assert.equal(res.statusCode, 400);
 });
 
-test("admin reseller action checks the grant schema before creating an auth user", async () => {
+test("admin reseller action falls back to base profile columns when grant columns are missing", async () => {
   authUsers = [];
   createdUser = null;
   profileSchemaError = new Error("membership_source column is missing");
@@ -153,7 +162,7 @@ test("admin reseller action checks the grant schema before creating an auth user
     body: { fullName: "Store Owner", phone: "0241234567", password: "reseller-pass-123" }
   }, res);
 
-  assert.equal(res.statusCode, 503);
-  assert.equal(createdUser, null);
-  assert.match(res.body.error, /latest Supabase schema/);
+  assert.equal(res.statusCode, 200);
+  assert.equal(createdUser.email, "owner@example.com");
+  assert.equal(profileRow.membership_status, "active");
 });

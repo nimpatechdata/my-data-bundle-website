@@ -374,10 +374,15 @@ async function enableAdminReseller(req, res) {
 
   try {
     const admin = supabase.getAdminClient();
-    const { error: schemaError } = await admin.from("agent_profiles")
-      .select("user_id, membership_status, membership_source, membership_granted_by, membership_granted_at")
+    const { error: baseSchemaError } = await admin.from("agent_profiles")
+      .select("user_id, full_name, phone, membership_status")
       .limit(1);
-    if (schemaError) throw schemaError;
+    if (baseSchemaError) throw baseSchemaError;
+
+    const grantSchemaProbe = await admin.from("agent_profiles")
+      .select("membership_source, membership_granted_by, membership_granted_at")
+      .limit(1);
+    const hasGrantColumns = !grantSchemaProbe.error;
 
     let user = await findAuthUserByEmail(admin, email);
     let profile = null;
@@ -413,9 +418,11 @@ async function enableAdminReseller(req, res) {
       full_name: fullName,
       phone,
       membership_status: "active",
-      membership_source: profile?.membership_status === "active" ? undefined : "admin_grant",
-      membership_granted_by: profile?.membership_status === "active" ? undefined : email,
-      membership_granted_at: profile?.membership_status === "active" ? undefined : new Date().toISOString()
+      ...(hasGrantColumns && profile?.membership_status !== "active" ? {
+        membership_source: "admin_grant",
+        membership_granted_by: email,
+        membership_granted_at: new Date().toISOString()
+      } : {})
     };
     const { error: profileError } = profile
       ? await admin.from("agent_profiles").update(grant).eq("user_id", user.id)
@@ -425,7 +432,7 @@ async function enableAdminReseller(req, res) {
     return res.json({ enabled: true, email, loginUrl: "/agents.html" });
   } catch (error) {
     console.error("Admin reseller access setup failed:", error.message);
-    return res.status(503).json({ error: "Could not enable reseller access. Confirm the latest Supabase schema is applied and try again." });
+    return res.status(503).json({ error: "Could not enable reseller access. The reseller profile table may be missing required base columns." });
   }
 }
 
