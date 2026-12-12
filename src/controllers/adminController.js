@@ -363,12 +363,12 @@ async function findAuthUserByEmail(admin, email) {
 }
 
 async function enableAdminReseller(req, res) {
-  const email = String(req.admin?.email || "").trim().toLowerCase();
+  const email = String(req.body?.email || req.admin?.email || "").trim().toLowerCase();
   const fullName = String(req.body?.fullName || "").trim();
   const phone = normalizeGhanaNumber(req.body?.phone);
   const password = String(req.body?.password || "");
   if (!email) return res.status(401).json({ error: "Admin login required." });
-  if (!fullName || !isValidGhanaMobile(phone) || password.length < 8) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !fullName || !isValidGhanaMobile(phone) || password.length < 8) {
     return res.status(400).json({ error: "Enter your name, a valid Ghana mobile number, and a reseller password of at least 8 characters." });
   }
 
