@@ -153,8 +153,11 @@ async function forgotPassword(req, res) {
     });
     if (error) throw error;
 
-    const configuredBaseUrl = String(process.env.PUBLIC_APP_URL || process.env.ADMIN_APP_URL || "").replace(/\/$/, "");
-    const baseUrl = configuredBaseUrl || `${req.protocol}://${req.get("host")}`;
+    const configuredBaseUrl = String(process.env.PUBLIC_APP_URL || process.env.PUBLIC_SITE_URL || process.env.ADMIN_APP_URL || "").replace(/\/$/, "");
+    const onLiveSite = process.env.NODE_ENV === "production";
+    const baseUrl = configuredBaseUrl && !(onLiveSite && /localhost|127\.0\.0\.1/.test(configuredBaseUrl))
+      ? configuredBaseUrl
+      : (onLiveSite ? "https://nimpatechdata.com" : `${req.protocol}://${req.get("host")}`);
     await receiptService.sendAdminPasswordReset(email, `${baseUrl}/admin?reset=${rawToken}`);
     return res.json(generic);
   } catch (error) {
