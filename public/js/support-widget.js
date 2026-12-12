@@ -9,8 +9,7 @@ supportRoot.id = "support-widget";
 supportRoot.innerHTML = `
   <div class="support-widget__controls">
     <button class="support-launcher" type="button" aria-label="Follow us on WhatsApp Channel">
-      <span class="support-launcher__icon" aria-hidden="true">◉</span>
-      <span>Follow us on WhatsApp Channel</span>
+      <svg class="support-launcher__icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16.02 3C8.83 3 3 8.68 3 15.68c0 2.55.81 4.91 2.19 6.84L3.5 28l5.64-1.48a13.2 13.2 0 0 0 6.88 1.9c7.19 0 13.02-5.68 13.02-12.74S23.21 3 16.02 3zm7.61 18.24c-.32.9-1.86 1.72-2.58 1.83-.66.1-1.52.15-2.45-.15-.57-.18-1.31-.42-2.26-.83-3.98-1.68-6.57-5.61-6.77-5.87-.19-.26-1.61-2.08-1.61-3.97 0-1.89.99-2.82 1.34-3.2.35-.39.77-.49 1.03-.49h.74c.24.01.56-.09.88.66.32.74 1.1 2.58 1.19 2.77.1.19.16.42.03.68-.13.26-.19.42-.39.65-.19.23-.41.51-.58.68-.19.19-.39.39-.17.77.23.39 1 1.61 2.15 2.61 1.48 1.29 2.72 1.69 3.11 1.88.39.19.61.16.84-.1.23-.26.96-1.1 1.21-1.48.26-.39.52-.32.87-.19.35.13 2.22 1.03 2.61 1.22.39.19.64.29.74.45.1.16.1.94-.22 1.84z" fill="currentColor"/></svg>
     </button>
     <button class="support-hide" type="button" aria-label="Hide WhatsApp Channel launcher">×</button>
   </div>
