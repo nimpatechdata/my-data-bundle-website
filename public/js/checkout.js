@@ -214,6 +214,17 @@ window.addEventListener("pageshow", (event) => {
   if (event.persisted) setPayingState(false);
 });
 
+fetch("/api/site-settings", { headers: { Accept: "application/json" } })
+  .then((response) => response.ok ? response.json() : null)
+  .then((settings) => {
+    const number = String(settings?.verificationNumber || "").trim();
+    const note = document.getElementById("mtn-verification-note");
+    if (!number || !note) return;
+    note.textContent = `Your number ${number} is under verification by MTN.`;
+    note.hidden = false;
+  })
+  .catch(() => {});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (payButton.disabled) return;

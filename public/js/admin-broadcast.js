@@ -190,6 +190,7 @@
       <label>Store closed message<textarea name="closedStoreMessage" maxlength="240" rows="2" placeholder="New bundle purchases are paused right now."></textarea></label>
       <label>Support WhatsApp number (digits, with country code)<input name="whatsappNumber" inputmode="tel" required></label>
       <label>Support phone<input name="supportPhone" inputmode="tel" required></label>
+      <label>Number under MTN verification (optional)<input name="verificationNumber" inputmode="tel" placeholder="0241234567"></label>
       <label>Reseller registration fee (GH₵)<input name="membershipFeeGhs" type="number" min="0" max="10000" step="0.01" required></label>
       <p class="error" id="content-error" role="status"></p>
       <button class="primary" type="submit">Save site content</button>
@@ -201,7 +202,7 @@
   async function loadContent() {
     currentSettings = await api("/api/admin/settings");
     const form = document.getElementById("content-form");
-    ["siteName", "siteTagline", "heroHeadline", "heroSubtext", "closedStoreMessage", "whatsappNumber", "supportPhone", "membershipFeeGhs"].forEach((key) => {
+    ["siteName", "siteTagline", "heroHeadline", "heroSubtext", "closedStoreMessage", "whatsappNumber", "supportPhone", "verificationNumber", "membershipFeeGhs"].forEach((key) => {
       if (form.elements[key]) form.elements[key].value = currentSettings[key] ?? (key === "membershipFeeGhs" ? 50 : "");
     });
   }

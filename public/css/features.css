@@ -137,11 +137,17 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
 .spin-modal__result { font-weight: 700; color: #182840; }
 .spin-wheel-stage { position: relative; width: 260px; height: 260px; margin: 16px auto; }
 .spin-wheel {
+  animation: spin-wheel-burning 1.8s ease-in-out infinite alternate;
+
   position: absolute;
   inset: 0;
   border-radius: 50%;
   border: 6px solid #182840;
   transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+}
+@keyframes spin-wheel-burning {
+  0% { box-shadow: 0 0 8px #fff7a8, 0 0 18px #f4c400, 0 0 28px #ff5a1f; }
+  100% { box-shadow: 0 0 14px #fff, 0 0 26px #ff8a00, 0 0 42px #e60000; }
 }
 .spin-wheel__label {
   position: absolute;
@@ -149,9 +155,13 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
   top: 50%;
   width: 0;
   transform-origin: 0 0;
-  font-weight: 800;
-  font-size: 13px;
+  font-weight: 900;
+  font-size: 15px;
   color: #182840;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: rgba(255,255,255,.82);
+  text-shadow: 0 1px 0 #fff;
   white-space: nowrap;
   transform: translate(-50%, -50%);
   margin-left: 0;

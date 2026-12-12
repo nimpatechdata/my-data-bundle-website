@@ -86,11 +86,11 @@
     }
     if (!status.unlocked) {
       const remaining = Math.max(0, status.minPaidOrders - status.paidOrdersToday);
-      statusLine.textContent = `Complete ${remaining} more paid order${remaining === 1 ? "" : "s"} today to unlock your spin.`;
+      statusLine.innerHTML = `<strong>Spin unlock rule:</strong> Complete 5 paid orders in one Accra day.<br>Progress: ${status.paidOrdersToday || 0}/5 paid orders. ${remaining ? `Complete ${remaining} more to unlock.` : "Unlocked today!"}`;
       spinButton.disabled = true;
       return;
     }
-    statusLine.textContent = "You unlocked today's spin!";
+    statusLine.textContent = "You unlocked today's spin! Complete 5 paid orders in one Accra day to qualify.";
     spinButton.disabled = false;
   }
 

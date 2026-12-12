@@ -258,6 +258,7 @@ const defaultSiteSettings = {
   siteDescription: "Choose a network, select a bundle, and enter the number that should receive the data.",
   supportPhone: "0533323096",
   whatsappNumber: "233533323096",
+  verificationNumber: "",
   theme: "yellow"
 };
 
@@ -289,6 +290,7 @@ async function updateSiteSettings(req, res) {
     siteDescription: String(req.body?.siteDescription || "").trim().slice(0, 300),
     supportPhone: String(req.body?.supportPhone || "").replace(/\D/g, "").slice(0, 15),
     whatsappNumber: String(req.body?.whatsappNumber || "").replace(/\D/g, "").slice(0, 15),
+    verificationNumber: String(req.body?.verificationNumber || "").replace(/\D/g, "").slice(0, 15),
     theme: allowedThemes.has(req.body?.theme) ? req.body.theme : "yellow",
     heroHeadline: String(req.body?.heroHeadline || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 120),
     heroSubtext: String(req.body?.heroSubtext || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 240),

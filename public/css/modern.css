@@ -555,6 +555,8 @@ input:focus {
 .admin-blog-list strong, .admin-blog-list small { display: block; }
 .admin-blog-list small { margin-top: 4px; color: var(--mod-muted); font-size: 12px; }
 
+.mtn-verification-note { margin: 8px 0 0; padding: 10px 12px; border: 1px solid #f4c400; border-radius: 8px; background: #fff8d6; color: #182840; font-size: 12px; font-weight: 800; line-height: 1.45; }
+
 /* ---------- Support widget ---------- */
 .support-launcher,
 .support-panel {
