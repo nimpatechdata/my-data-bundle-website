@@ -27,50 +27,9 @@
         <p class="account-kicker">SPIN &amp; WIN</p>
         <h1>Spin for possible data bonuses</h1>
         <p>Customers with today’s qualifying paid orders can spin once per day.</p>
-        <div id="account-inline-spin" class="account-inline-spin" aria-label="Spin &amp; Win board"></div>
+        <div id="account-inline-spin" class="account-inline-spin" aria-label="Spin &amp; Win board"><div class="account-static-wheel"><span>1GB</span><span>500MB</span><span>2GB</span><span>Try again</span></div></div>
       </section>
       <section class="account-card" id="account-card">
-        <div class="account-tabs" role="tablist" aria-label="Customer account">
-          <button class="account-tab is-active" id="signin-tab" type="button" role="tab" aria-selected="true" aria-controls="signin-panel">Sign in</button>
-          <button class="account-tab" id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="signup-panel">Sign up</button>
-        </div>
-        <div class="account-panel" id="signin-panel" role="tabpanel" aria-labelledby="signin-tab">
-          <h2>Welcome back</h2>
-          <p class="account-intro">Sign in to see your name on the homepage and keep your order history in one place.</p>
-          <div class="account-trust-list" aria-label="Trust signals">
-            <span>Secure access</span>
-            <span>Instant delivery 🔥</span>
-            <span>Support available</span>
-          </div>
-          <form id="signin-form" class="account-form auth-form">
-            <label for="signin-email">Email address</label>
-            <input id="signin-email" name="email" type="email" autocomplete="username" required />
-            <label for="signin-password">Password</label>
-            <input id="signin-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required />
-            <a class="auth-link" href="/forgot-password">Forgot password?</a>
-            <p class="account-message" id="signin-message" role="status"></p>
-            <button class="account-primary" type="submit">Sign in</button>
-          </form>
-        </div>
-        <div class="account-panel" id="signup-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
-          <h2>Create your account</h2>
-          <p class="account-intro">It’s free, and guest checkout remains available anytime you prefer.</p>
-          <div class="account-trust-list" aria-label="Trust signals">
-            <span>No extra fee</span>
-            <span>Saved profile</span>
-            <span>Easy order tracking</span>
-          </div>
-          <form id="signup-form" class="account-form auth-form">
-            <label for="signup-name">Full name</label>
-            <input id="signup-name" name="fullName" autocomplete="name" required maxlength="90" />
-            <label for="signup-email">Email address</label>
-            <input id="signup-email" name="email" type="email" autocomplete="email" required />
-            <label for="signup-password">Password</label>
-            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required />
-            <p class="account-message" id="signup-message" role="status"></p>
-            <button class="account-primary" type="submit">Create account</button>
-          </form>
-        </div>
         <div class="account-signed-in" id="signed-in-panel" hidden>
           <p class="account-kicker">YOU ARE SIGNED IN</p>
           <h2 id="signed-in-name">Welcome back</h2>

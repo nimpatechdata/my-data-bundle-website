@@ -17,6 +17,7 @@ function setMessage(id, message, success = false) {
 }
 
 function showTab(tab) {
+  if (!signinPanel || !signupPanel || !signinTab || !signupTab) return;
   const signin = tab === "signin";
   signinPanel.hidden = !signin;
   signupPanel.hidden = signin;
@@ -27,9 +28,9 @@ function showTab(tab) {
 }
 
 function showSignedIn(user) {
-  document.querySelector(".account-tabs").hidden = true;
-  signinPanel.hidden = true;
-  signupPanel.hidden = true;
+  if (document.querySelector(".account-tabs")) document.querySelector(".account-tabs").hidden = true;
+  if (signinPanel) signinPanel.hidden = true;
+  if (signupPanel) signupPanel.hidden = true;
   signedInPanel.hidden = false;
   document.getElementById("signed-in-name").textContent = `Welcome, ${user.name}`;
   document.getElementById("profile-name").value = user.name || "";
@@ -118,11 +119,11 @@ async function submitAccountForm(event, endpoint, messageId) {
   }
 }
 
-signinTab.addEventListener("click", () => showTab("signin"));
-signupTab.addEventListener("click", () => showTab("signup"));
-document.getElementById("signin-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/login", "signin-message"));
-document.getElementById("signup-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/signup", "signup-message"));
-document.getElementById("profile-form").addEventListener("submit", async (event) => {
+signinTab?.addEventListener("click", () => showTab("signin"));
+signupTab?.addEventListener("click", () => showTab("signup"));
+document.getElementById("signin-form")?.addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/login", "signin-message"));
+document.getElementById("signup-form")?.addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/signup", "signup-message"));
+document.getElementById("profile-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const message = document.getElementById("profile-message");
   const button = event.currentTarget.querySelector("button[type=submit]");
