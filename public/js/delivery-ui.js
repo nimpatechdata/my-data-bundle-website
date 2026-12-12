@@ -62,8 +62,9 @@
   }
 
   // Badge text: MTN follows the live Datamart estimate; Telecel/AirtelTigo are Instant.
-  function speedText(speed) {
-    return speed?.label === "Instant" ? "Instant" : `${speed?.label || "5 mins"}`;
+  function speedText(speed, networkId) {
+    if (networkId === "mtn") return "Fast delivery";
+    return speed?.label === "Instant" ? "Instant" : "Fast delivery";
   }
 
   function createSpeedBadge(networkId, speed) {
@@ -75,7 +76,7 @@
     dot.setAttribute("aria-hidden", "true");
     const copy = document.createElement("span");
     copy.className = "speed-badge__copy";
-    copy.innerHTML = `<strong>⚡ ${speedText(speed)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small>`;
+    copy.innerHTML = `<strong>⚡ ${speedText(speed, networkId)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small>`;
     badge.append(dot, copy);
     return badge;
   }
@@ -88,7 +89,7 @@
     elements.forEach((element) => {
       const networkId = element.dataset.speedNetwork;
       const speed = speeds[networkId];
-      element.innerHTML = `<span class="speed-badge__dot" aria-hidden="true"></span><span class="speed-badge__copy"><strong>⚡ ${speedText(speed)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small></span>`;
+      element.innerHTML = `<span class="speed-badge__dot" aria-hidden="true"></span><span class="speed-badge__copy"><strong>⚡ ${speedText(speed, networkId)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small></span>`;
       element.classList.add("speed-badge");
       element.dataset.source = speed?.source || "default";
     });
