@@ -32,6 +32,10 @@ function showSignedIn(user) {
   if (signinPanel) signinPanel.hidden = true;
   if (signupPanel) signupPanel.hidden = true;
   signedInPanel.hidden = false;
+  const signinSection = document.getElementById("signin");
+  const signupSection = document.getElementById("signup");
+  if (signinSection) signinSection.hidden = true;
+  if (signupSection) signupSection.hidden = true;
   document.getElementById("signed-in-name").textContent = `Welcome, ${user.name}`;
   document.getElementById("profile-name").value = user.name || "";
   document.getElementById("profile-email").value = user.email || "";

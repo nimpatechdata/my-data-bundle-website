@@ -156,7 +156,37 @@
   }
 
   function mount() {
-    if (!token()) return;
+    if (!token()) {
+      if (window.location.pathname === "/account.html") {
+        inlineAccount = true;
+        buildUi([
+          { id: "2gb", label: "2GB" },
+          { id: "1gb", label: "1GB" },
+          { id: "3gb", label: "3GB" },
+          { id: "none", label: "Try Again Later" }
+        ], true);
+        statusLine.textContent = "Sign in to unlock the 5 paid-order spin. Complete 5 paid orders to qualify.";
+        spinButton.disabled = true;
+        const guestButton = el("button", "spin-modal__button", "Sign in to spin");
+        guestButton.type = "button";
+        guestButton.addEventListener("click", () => { window.location.assign("/account.html#signin"); });
+        spinButton.replaceWith(guestButton);
+      } else {
+        const launcher = el("div", "spin-launcher");
+        const openButton = el("button", "spin-launcher__open");
+        openButton.type = "button";
+        openButton.setAttribute("aria-label", "Open Spin & Win wheel");
+        openButton.innerHTML = '<span class="spin-launcher__board"><span>2GB</span><span>1GB</span><span>3GB</span><span>TRY AGAIN</span></span><strong>Spin &amp; Win</strong>';
+        openButton.addEventListener("click", () => { window.location.assign("/account.html#signin"); });
+        const clearButton = el("button", "spin-launcher__clear", "×");
+        clearButton.type = "button";
+        clearButton.setAttribute("aria-label", "Clear Spin & Win for this visit");
+        clearButton.addEventListener("click", () => launcher.remove());
+        launcher.append(clearButton, openButton);
+        document.body.appendChild(launcher);
+      }
+      return;
+    }
     if (window.location.pathname === "/account.html") {
       inlineAccount = true;
       loadStatus().catch(() => {});
