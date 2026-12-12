@@ -10,9 +10,9 @@
   gap: 8px;
   background: #182840;
   color: #fff;
-  height: var(--site-banner-height, 40px);
-  min-height: var(--site-banner-height, 40px);
-  font-size: clamp(14px, calc(var(--site-banner-height, 40px) * 0.035), 32px);
+  height: var(--site-banner-height, 64px);
+  min-height: var(--site-banner-height, 64px);
+  font-size: clamp(16px, calc(var(--site-banner-height, 64px) * 0.035), 32px);
   overflow: hidden;
 }
 .site-banner__track {
@@ -40,7 +40,7 @@
   text-decoration: none;
 }
 a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
-.site-banner__image { height: min(92%, 420px); max-height: calc(var(--site-banner-height, 40px) - 12px); width: auto; border-radius: 4px; background: #fff; object-fit: contain; }
+.site-banner__image { height: min(92%, 420px); max-height: calc(var(--site-banner-height, 64px) - 12px); width: auto; border-radius: 4px; background: #fff; object-fit: contain; }
 .site-banner__promo { background: #f4c400; color: #182840; border-radius: 999px; padding: 2px 10px; font-weight: 800; }
 .site-banner__text { font-weight: 600; }
 .site-banner__close {
@@ -59,7 +59,7 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
   to { transform: translateX(-100%); }
 }
 @media (max-width: 640px) {
-  .site-banner { font-size: clamp(12px, calc(var(--site-banner-height, 40px) * 0.035), 32px); }
+  .site-banner { height: var(--site-banner-height, 56px); min-height: var(--site-banner-height, 56px); font-size: clamp(14px, calc(var(--site-banner-height, 56px) * 0.035), 32px); }
   .site-banner__image { height: min(92%, 420px); }
 }
 @media (prefers-reduced-motion: reduce) {

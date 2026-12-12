@@ -75,7 +75,7 @@
     });
 
     bar.append(track, close);
-    const heightPx = Math.min(900, Math.max(40, Number(visible[0]?.heightPx) || 40));
+    const heightPx = Math.min(900, Math.max(40, Number(visible[0]?.heightPx) || 64));
     bar.style.setProperty("--site-banner-height", `${heightPx}px`);
     document.body.prepend(bar);
     document.documentElement.style.setProperty("--site-banner-speed", `${Math.max(18, visible.length * 9)}s`);
