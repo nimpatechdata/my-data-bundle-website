@@ -32,7 +32,7 @@
 
   if (resetForm) {
     const invalid = () => { document.getElementById("reset-invalid").hidden = false; };
-    const showResetForm = (accessToken) => {
+    const showResetForm = (accessToken, requestId) => {
       resetForm.hidden = false;
       resetForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -46,7 +46,7 @@
         button.disabled = true;
         message.textContent = "Updating…";
         try {
-          const data = await post("/api/customers/reset-password", { accessToken, password });
+          const data = await post("/api/customers/reset-password", { accessToken, password, requestId });
           message.textContent = `${data.message} Redirecting to sign in…`;
           message.classList.add("is-success");
           resetForm.hidden = true;
@@ -66,13 +66,13 @@
       // Emailed link: the server checks the token, then the form appears.
       window.history.replaceState(null, "", "/reset-password");
       post("/api/customers/verify-recovery", { tokenHash, requestId })
-        .then((data) => showResetForm(data.accessToken))
+        .then((data) => showResetForm(data.accessToken, requestId))
         .catch(invalid);
     } else {
       // Older links put the token in the URL fragment.
       const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const accessToken = params.get("access_token");
-      if (accessToken && params.get("type") === "recovery") showResetForm(accessToken);
+      if (accessToken && params.get("type") === "recovery") showResetForm(accessToken, null);
       else invalid();
     }
   }

@@ -202,35 +202,36 @@ const forgotPassword = safeHandler(async (req, res) => {
     if (!resendService.isConfigured()) {
       throw httpError("Password reset email is not configured. Add RESEND_API_KEY and RESEND_FROM in Vercel.", 503);
     }
+
     const origin = publicSiteUrl(req);
     const requestId = crypto.randomUUID();
     const { data, error } = await supabase.getAdminClient().auth.admin.generateLink({ type: "recovery", email });
+
     // Unknown emails also end up here. Log it, but answer the same way.
     if (error) {
       console.error("Password reset link not created:", error.status, error.message);
-    } else if (data?.properties?.hashed_token) {
-      if (data.user?.id) {
-        const { error: metadataError } = await supabase.getAdminClient().auth.admin.updateUserById(data.user.id, {
-          app_metadata: { password_reset_request_id: requestId }
-        });
-        if (metadataError) {
-          console.error("Password reset request could not be marked:", metadataError.status, metadataError.message);
-        }
-      }
-      // The link goes to our own reset page, which verifies the token itself. Supabase's redirect settings are not used.
-      const link = `${origin}/reset-password?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery&request_id=${encodeURIComponent(requestId)}`;
-      try {
-        await resendService.sendEmail({
-          to: email,
-          subject: "Reset your NImpatech password",
-          text: `Reset your NImpatech password\n\nUse this link to choose a new password. It can only be used once:\n${link}\n\nIf you did not ask for this, ignore this email. Your password will not change.`,
-          html: `<!doctype html><html><body style="margin:0;padding:24px;background:#f2f4f7;font-family:Arial,sans-serif;color:#182840"><main style="max-width:560px;margin:auto;padding:28px;background:#fff;border:1px solid #e4e9ef;border-radius:10px"><h1 style="margin:0 0 12px;font-size:22px">Reset your password</h1><p style="color:#64748b">Use the button below to choose a new NImpatech password. The link can only be used once.</p><p><a href="${resendService.escapeHtml(link)}" style="display:inline-block;padding:12px 18px;background:#f4c400;color:#182840;text-decoration:none;border-radius:8px;font-weight:700">Choose a new password</a></p><p style="color:#64748b;font-size:12px">If you did not ask for this, ignore this email. Your password will not change.</p></main></body></html>`
-        });
-      } catch (sendError) {
-        console.error("Password reset email failed:", sendError.statusCode, sendError.message);
-        // Rate limits are the one failure the customer can act on, so say so.
-        if (sendError.statusCode === 429) {
-          throw httpError("Too many reset emails were requested. Wait a few minutes, then try again.", 429);
+    } else if (data?.properties?.hashed_token && data.user?.id) {
+      const { error: metadataError } = await supabase.getAdminClient().auth.admin.updateUserById(data.user.id, {
+        app_metadata: { password_reset_request_id: requestId }
+      });
+
+      if (metadataError) {
+        console.error("Password reset request could not be marked:", metadataError.status, metadataError.message);
+      } else {
+        // The link goes to our own reset page, which verifies the token itself. Supabase's redirect settings are not used.
+        const link = `${origin}/reset-password?token_hash=${encodeURIComponent(data.properties.hashed_token)}&type=recovery&request_id=${encodeURIComponent(requestId)}`;
+        try {
+          await resendService.sendEmail({
+            to: email,
+            subject: "Reset your NImpatech password",
+            text: `Reset your NImpatech password\n\nUse this link to choose a new password. It can only be used once:\n${link}\n\nIf you did not ask for this, ignore this email. Your password will not change.`,
+            html: `<!doctype html><html><body style="margin:0;padding:24px;background:#f2f4f7;font-family:Arial,sans-serif;color:#182840"><main style="max-width:560px;margin:auto;padding:28px;background:#fff;border:1px solid #e4e9ef;border-radius:10px"><h1 style="margin:0 0 12px;font-size:22px">Reset your password</h1><p style="color:#64748b">Use the button below to choose a new NImpatech password. The link can only be used once.</p><p><a href="${resendService.escapeHtml(link)}" style="display:inline-block;padding:12px 18px;background:#f4c400;color:#182840;text-decoration:none;border-radius:8px;font-weight:700">Choose a new password</a></p><p style="color:#64748b;font-size:12px">If you did not ask for this, ignore this email. Your password will not change.</p></main></body></html>`
+          });
+        } catch (sendError) {
+          console.error("Password reset email failed:", sendError.statusCode, sendError.message);
+          if (sendError.statusCode === 429) {
+            throw httpError("Too many reset emails were requested. Wait a few minutes, then try again.", 429);
+          }
         }
       }
     }
@@ -256,11 +257,15 @@ const verifyRecovery = safeHandler(async (req, res) => {
 const resetPassword = safeHandler(async (req, res) => {
   const token = String(req.body?.accessToken || "");
   const password = String(req.body?.password || "");
+  const requestId = String(req.body?.requestId || "");
   if (!token) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
   if (password.length < 8) throw httpError("Your password must be at least 8 characters.", 400);
   const admin = supabase.getAdminClient();
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) throw httpError("This reset link is invalid or has expired. Request a new one.", 400);
+  if (!requestId || data.user.app_metadata?.password_reset_request_id !== requestId) {
+    throw httpError("A newer password reset link was requested. Use the most recent email.", 400);
+  }
   const { error: updateError } = await admin.auth.admin.updateUserById(data.user.id, { password });
   if (updateError) throw httpError("Could not update your password. Try again.", 400);
   await admin.auth.admin.updateUserById(data.user.id, {
