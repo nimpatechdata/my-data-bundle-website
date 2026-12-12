@@ -8,6 +8,26 @@ function cloneBundles() {
 async function getBundles() {
   const bundles = cloneBundles();
   try {
+    const { readSiteSettings } = require("../store/siteConfig");
+    const settings = await readSiteSettings();
+    const customMashups = Array.isArray(settings.customMashups) ? settings.customMashups : [];
+    for (const custom of customMashups) {
+      if (!custom?.id || !custom?.size) continue;
+      if (bundles.mtn?.some((item) => item.id === custom.id)) continue;
+      bundles.mtn.push({
+        id: String(custom.id),
+        size: String(custom.size),
+        validity: "Unlimited",
+        priceGhs: Number(custom.priceGhs) || 0,
+        category: "mashup",
+        badge: "Mashup",
+        alwaysInstant: false
+      });
+    }
+  } catch (error) {
+    console.error("Could not load custom mashup packages:", error.message);
+  }
+  try {
     let result = await supabase.getAdminClient().from("storefront_bundle_prices").select("bundle_id, price_ghs, reseller_min_price_ghs");
     if (result.error && String(result.error.message || "").toLowerCase().includes("reseller_min_price_ghs")) {
       result = await supabase.getAdminClient().from("storefront_bundle_prices").select("bundle_id, price_ghs");
@@ -43,10 +63,19 @@ async function getBundles() {
   return bundles;
 }
 
-function findBaseBundle(bundleId) { return Object.values(baseBundles).flat().find((item) => item.id === bundleId) || null; }
+async function findBaseBundle(bundleId) {
+  const base = Object.values(baseBundles).flat().find((item) => item.id === bundleId);
+  if (base) return base;
+  try {
+    const { readSiteSettings } = require("../store/siteConfig");
+    const custom = (await readSiteSettings()).customMashups?.find((item) => item.id === bundleId);
+    if (custom) return { id: custom.id, size: custom.size, validity: "Unlimited", priceGhs: Number(custom.priceGhs) || 0, category: "mashup", badge: "Mashup" };
+  } catch (_) {}
+  return null;
+}
 
 async function updatePrice(bundleId, customerPriceGhs, resellerMinPriceGhs) {
-  const bundle = findBaseBundle(bundleId);
+  const bundle = await findBaseBundle(bundleId);
   const customerPrice = Number(customerPriceGhs);
   const resellerMinPrice = Number(resellerMinPriceGhs);
   if (!bundle || !Number.isFinite(customerPrice) || customerPrice <= 0 || !Number.isFinite(resellerMinPrice) || resellerMinPrice <= 0) throw new Error("Choose valid positive customer and reseller prices.");

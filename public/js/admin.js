@@ -124,6 +124,38 @@ document.getElementById("admin-reseller-form").addEventListener("submit", async 
   form.elements.password.value = "";
 });
 
+const mashupPanel = document.createElement("div");
+mashupPanel.className = "panel mashup-admin-panel";
+mashupPanel.innerHTML = `<div class="admin-table-tools"><h2>Mashup packages</h2><button class="btn btn-ghost" type="button" id="refresh-mashups">Refresh</button></div><p class="lead">Add exact Mashup sizes and edit their customer/reseller prices in the bundle price panel.</p><form id="mashup-form" class="spin-config-form"><label>Package size<input name="size" maxlength="20" placeholder="e.g. 1.5GB" required></label><label>Customer price (GH₵)<input name="priceGhs" type="number" min="0.01" step="0.01" required></label><p class="error" id="mashup-message" role="status"></p><button class="primary" type="submit">Add Mashup package</button></form><div id="mashup-list"></div>`;
+dashboard.appendChild(mashupPanel);
+
+async function loadMashups() {
+  const response = await fetch("/api/admin/mashups");
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Could not load Mashup packages.");
+  document.getElementById("mashup-list").innerHTML = (data.mashups || []).map((item) => `<article class="banner-admin-row"><div><strong>${escapeHtml(item.size)}</strong><small>Customer price: GHS ${Number(item.priceGhs).toFixed(2)}</small></div><button class="btn btn-ghost" type="button" data-delete-mashup="${escapeHtml(item.id)}">Delete</button></article>`).join("") || "<p>No custom Mashup packages yet. Seeded Mashups are already in the price panel.</p>";
+  document.querySelectorAll("[data-delete-mashup]").forEach((button) => button.addEventListener("click", async () => {
+    const message = document.getElementById("mashup-message");
+    const response = await fetch(`/api/admin/mashups/${encodeURIComponent(button.dataset.deleteMashup)}`, { method: "DELETE" });
+    const result = await response.json().catch(() => ({}));
+    message.textContent = response.ok ? "Mashup deleted." : result.error || "Could not delete Mashup.";
+    if (response.ok) { await loadMashups(); await loadPrices(); }
+  }));
+}
+
+document.getElementById("mashup-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const message = document.getElementById("mashup-message");
+  const values = Object.fromEntries(new FormData(form));
+  const response = await fetch("/api/admin/mashups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
+  const result = await response.json().catch(() => ({}));
+  message.textContent = response.ok ? "Mashup package added." : result.error || "Could not add Mashup.";
+  if (response.ok) { form.reset(); await loadMashups(); await loadPrices(); }
+});
+document.getElementById("refresh-mashups").addEventListener("click", () => loadMashups().catch((error) => { document.getElementById("mashup-message").textContent = error.message; }));
+loadMashups().catch((error) => { document.getElementById("mashup-message").textContent = error.message; });
+
 const settingsPanel = document.createElement("div");
 settingsPanel.className = "panel site-settings-panel";
 settingsPanel.innerHTML = '<h2>Site interface settings</h2><p class="lead">Update the public brand, support contact, and global theme.</p><form id="site-settings-form"><label>Site name<input name="siteName" maxlength="80" required></label><label>Tagline<input name="siteTagline" maxlength="160"></label><label>Homepage description<textarea name="siteDescription" maxlength="300" rows="3"></textarea></label><label>Support phone<input name="supportPhone" inputmode="tel" maxlength="15" required></label><label>WhatsApp number<input name="whatsappNumber" inputmode="tel" maxlength="15" required></label><label>Number under MTN verification (optional)<input name="verificationNumber" inputmode="tel" maxlength="15" placeholder="0241234567"></label><label>Global theme<select name="theme"><option value="yellow">Yellow + dark blue</option><option value="darkblue">Dark blue</option><option value="white">White</option><option value="black">Black</option></select></label><p class="error" id="settings-error"></p><button class="primary" type="submit">Save interface settings</button></form>';

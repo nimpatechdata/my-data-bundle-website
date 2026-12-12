@@ -44,6 +44,48 @@ async function publicStoreStatus(_req, res) {
 }
 
 // ---- Package availability ---------------------------------------------------
+async function listCustomMashups(_req, res) {
+  try {
+    const settings = await readSiteSettings();
+    return res.json({ mashups: Array.isArray(settings.customMashups) ? settings.customMashups : [] });
+  } catch (error) {
+    return errorResponse(res, error, "Could not load custom Mashup packages.");
+  }
+}
+
+async function saveCustomMashup(req, res) {
+  try {
+    const size = String(req.body?.size || "").trim().slice(0, 20);
+    const priceGhs = Number(req.body?.priceGhs);
+    if (!size) return res.status(400).json({ error: "Enter the Mashup package size." });
+    if (!Number.isFinite(priceGhs) || priceGhs <= 0) return res.status(400).json({ error: "Enter a valid positive Mashup price." });
+    const settings = await readSiteSettings();
+    const mashups = Array.isArray(settings.customMashups) ? settings.customMashups : [];
+    const id = String(req.body?.id || `mtn-mashup-${size.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`).slice(0,64);
+    const existing = mashups.find((item) => item.id === id);
+    const next = existing
+      ? mashups.map((item) => item.id === id ? { ...item, size, priceGhs } : item)
+      : [...mashups, { id, size, priceGhs }];
+    await writeSiteSettingsKey("customMashups", next);
+    const saved = next.find((item) => item.id === id);
+    return res.status(existing ? 200 : 201).json({ mashup: saved });
+  } catch (error) {
+    return errorResponse(res, error, "Could not save the Mashup package.");
+  }
+}
+
+async function deleteCustomMashup(req, res) {
+  try {
+    const id = String(req.params.id || "");
+    const settings = await readSiteSettings();
+    const mashups = Array.isArray(settings.customMashups) ? settings.customMashups : [];
+    await writeSiteSettingsKey("customMashups", mashups.filter((item) => item.id !== id));
+    return res.json({ deleted: true, id });
+  } catch (error) {
+    return errorResponse(res, error, "Could not delete the Mashup package.");
+  }
+}
+
 async function setBundleAvailability(req, res) {
   try {
     const id = String(req.params.id || "");
@@ -157,6 +199,9 @@ module.exports = {
   saveStoreControl,
   publicStoreStatus,
   setBundleAvailability,
+  listCustomMashups,
+  saveCustomMashup,
+  deleteCustomMashup,
   listResellers,
   setResellerStore,
   createFreeReseller

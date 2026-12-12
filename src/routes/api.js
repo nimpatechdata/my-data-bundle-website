@@ -113,6 +113,9 @@ router.delete("/admin/notifications/:id", adminController.requireAdmin, safeRout
 router.get("/admin/store", adminController.requireAdmin, safeRoute(adminStoreController.getStoreControl));
 router.put("/admin/store", adminController.requireAdmin, safeRoute(adminStoreController.saveStoreControl));
 router.put("/admin/bundles/:id/availability", adminController.requireAdmin, safeRoute(adminStoreController.setBundleAvailability));
+router.get("/admin/mashups", adminController.requireAdmin, safeRoute(adminStoreController.listCustomMashups));
+router.post("/admin/mashups", adminController.requireAdmin, safeRoute(adminStoreController.saveCustomMashup));
+router.delete("/admin/mashups/:id", adminController.requireAdmin, safeRoute(adminStoreController.deleteCustomMashup));
 router.get("/admin/resellers", adminController.requireAdmin, safeRoute(adminStoreController.listResellers));
 router.put("/admin/resellers/:userId/store", adminController.requireAdmin, safeRoute(adminStoreController.setResellerStore));
 router.post("/admin/create-reseller", adminController.requireAdmin, safeRoute(adminStoreController.createFreeReseller));

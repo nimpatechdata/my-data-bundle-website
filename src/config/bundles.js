@@ -47,15 +47,24 @@ const bundles = {
 
 // Mashup category: the 890MB pack is always instant (never queued for manual review).
 // Price is a placeholder; set the real price from the admin Prices panel.
-bundles.mtn.push({
-  id: "mtn-mashup-890mb",
-  size: "890MB",
-  validity: "3 months",
-  priceGhs: 9.9,
-  category: "mashup",
-  badge: "Always Instant",
-  alwaysInstant: true
-});
+bundles.mtn.push(
+  { id: "mtn-mashup-890mb", size: "890MB", validity: "Unlimited", priceGhs: 9.9, category: "mashup", badge: "Always Instant", alwaysInstant: true },
+  { id: "mtn-mashup-500mb", size: "500MB", validity: "Unlimited", priceGhs: 4, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-1gb", size: "1GB", validity: "Unlimited", priceGhs: 4.9, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-1-5gb", size: "1.5GB", validity: "Unlimited", priceGhs: 7.5, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-2gb", size: "2GB", validity: "Unlimited", priceGhs: 9.7, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-3gb", size: "3GB", validity: "Unlimited", priceGhs: 14.5, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-5gb", size: "5GB", validity: "Unlimited", priceGhs: 24.5, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-10gb", size: "10GB", validity: "Unlimited", priceGhs: 44.5, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-15gb", size: "15GB", validity: "Unlimited", priceGhs: 66.5, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-20gb", size: "20GB", validity: "Unlimited", priceGhs: 85, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-30gb", size: "30GB", validity: "Unlimited", priceGhs: 128, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-40gb", size: "40GB", validity: "Unlimited", priceGhs: 168, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-50gb", size: "50GB", validity: "Unlimited", priceGhs: 220, category: "mashup", badge: "Mashup" },
+  { id: "mtn-mashup-100gb", size: "100GB", validity: "Unlimited", priceGhs: 370, category: "mashup", badge: "Mashup" }
+);
+
+
 
 for (const networkBundles of Object.values(bundles)) {
   for (const bundle of networkBundles) bundle.validity = "Unlimited";
