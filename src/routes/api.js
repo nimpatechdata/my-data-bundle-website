@@ -70,6 +70,7 @@ router.post("/customers/forgot-password", safeRoute(customerController.forgotPas
 router.post("/customers/verify-recovery", safeRoute(customerController.verifyRecovery));
 router.post("/customers/reset-password", safeRoute(customerController.resetPassword));
 router.get("/customers/me", safeRoute(customerController.me));
+router.put("/customers/me", safeRoute(customerController.updateProfile));
 router.get("/customers/orders", safeRoute(customerController.listOrders));
 router.get("/customers/spin", safeRoute(customerController.spinStatus));
 router.post("/customers/spin", safeRoute(customerController.spin));

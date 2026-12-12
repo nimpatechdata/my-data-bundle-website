@@ -30,6 +30,7 @@ function publicUser(user) {
   return {
     id: user.id,
     email: user.email,
+    phone: String(user.user_metadata?.phone || "").trim(),
     name: String(user.user_metadata?.full_name || "Customer").trim() || "Customer"
   };
 }
@@ -120,6 +121,30 @@ const refresh = safeHandler(async (req, res) => {
   if (error || !data?.session) throw httpError("Your session has expired. Please sign in again.", 401);
   res.json(sessionPayload(data.session, data.user));
 }, "Could not refresh your session.");
+
+const updateProfile = safeHandler(async (req, res) => {
+  const token = getBearerToken(req);
+  if (!token) throw httpError("Sign in to update your profile.", 401);
+  const admin = supabase.getAdminClient();
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) throw httpError("Your session has expired. Please sign in again.", 401);
+
+  const fullName = String(req.body?.fullName || "").trim();
+  const phone = normalizeGhanaNumber(String(req.body?.phone || ""));
+  if (fullName.length < 2 || fullName.length > 90) throw httpError("Enter your full name.", 400);
+  if (phone && !isValidGhanaMobile(phone)) throw httpError("Enter a valid Ghana phone number.", 400);
+
+  const { data: updated, error: updateError } = await admin.auth.admin.updateUserById(data.user.id, {
+    user_metadata: {
+      ...(data.user.user_metadata || {}),
+      full_name: fullName,
+      phone
+    }
+  });
+  if (updateError || !updated?.user) throw httpError("Could not update your profile. Try again.", 400);
+
+  res.json({ user: publicUser(updated.user) });
+}, "Could not update your profile.");
 
 const me = safeHandler(async (req, res) => {
   const token = getBearerToken(req);
@@ -293,4 +318,4 @@ const resetPassword = safeHandler(async (req, res) => {
   res.json({ message: "Your password has been updated. You can sign in now." });
 }, "Could not reset your password.");
 
-module.exports = { signup, login, refresh, me, listOrders, spinStatus, spin, forgotPassword, verifyRecovery, resetPassword };
+module.exports = { signup, login, refresh, me, updateProfile, listOrders, spinStatus, spin, forgotPassword, verifyRecovery, resetPassword };

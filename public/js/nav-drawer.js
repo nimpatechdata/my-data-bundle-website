@@ -97,8 +97,11 @@
       link("/agents.html", "Become a Reseller")
     ];
     shop[3].appendChild(el("em", "nav-drawer__badge nav-drawer__badge--muted", "Coming soon"));
-    const support = link("#", "WhatsApp Support", { className: "nav-drawer__link--whatsapp" });
-    whatsappLink().then((href) => { support.href = href; support.target = "_blank"; support.rel = "noopener noreferrer"; });
+    const support = link("#support-widget", "Support", { className: "nav-drawer__link--whatsapp", onClick: () => {
+      close();
+      document.querySelector("[data-open-support]:not(.nav-drawer__link)")?.click();
+      if (!document.querySelector("[data-open-support]:not(.nav-drawer__link)")) window.dispatchEvent(new CustomEvent("nimpatech:open-support"));
+    } });
     return [section("Shop", shop), section("Help", [support])];
   }
 
@@ -117,7 +120,7 @@
   function customerContent(user) {
     const role = isReseller() ? "Reseller" : "Customer";
     const account = [
-      link("/account.html", "My Profile"),
+      link("/account.html#profile", "My Profile"),
       link("/account.html#recent-orders", "Recent Orders"),
       link("#", "Spin & Win", { onClick: () => { close(); window.dispatchEvent(new CustomEvent("nimpatech:open-spin")); } })
     ];

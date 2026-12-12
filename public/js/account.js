@@ -32,7 +32,10 @@ function showSignedIn(user) {
   signupPanel.hidden = true;
   signedInPanel.hidden = false;
   document.getElementById("signed-in-name").textContent = `Welcome, ${user.name}`;
-  document.getElementById("signed-in-email").textContent = user.email;
+  document.getElementById("profile-name").value = user.name || "";
+  document.getElementById("profile-email").value = user.email || "";
+  document.getElementById("profile-phone").value = user.phone || "";
+  document.getElementById("account-spin-board")?.classList.add("is-signed-in");
   loadCustomerOrders();
 }
 
@@ -118,6 +121,33 @@ signinTab.addEventListener("click", () => showTab("signin"));
 signupTab.addEventListener("click", () => showTab("signup"));
 document.getElementById("signin-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/login", "signin-message"));
 document.getElementById("signup-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/signup", "signup-message"));
+document.getElementById("profile-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = document.getElementById("profile-message");
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  button.disabled = true;
+  message.textContent = "Saving…";
+  try {
+    const response = await Session.authFetch("/api/customers/me", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fullName: document.getElementById("profile-name").value, phone: document.getElementById("profile-phone").value })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Could not update profile.");
+    const current = getCustomerSession();
+    Session.saveSession({ ...current, user: result.user });
+    showSignedIn(result.user);
+    message.textContent = "Profile saved.";
+    message.classList.add("is-success");
+  } catch (error) {
+    message.textContent = error.message;
+    message.classList.remove("is-success");
+  } finally {
+    button.disabled = false;
+  }
+});
+document.getElementById("account-spin-button")?.addEventListener("click", () => window.dispatchEvent(new CustomEvent("nimpatech:open-spin")));
 
 function nextDestination() {
   const next = new URLSearchParams(window.location.search).get("next") || "";

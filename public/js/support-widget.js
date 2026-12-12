@@ -70,6 +70,7 @@ document.addEventListener("click", (event) => {
   setSupportOpen(true);
 });
 supportClose.addEventListener("click", () => setSupportOpen(false));
+window.addEventListener("nimpatech:open-support", () => setSupportOpen(true));
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !supportPanel.hidden) setSupportOpen(false);
 });

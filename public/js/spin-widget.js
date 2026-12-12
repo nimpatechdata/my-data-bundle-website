@@ -138,6 +138,11 @@
 
   function mount() {
     if (!token()) return;
+    if (window.location.pathname === "/account.html") {
+      window.addEventListener("nimpatech:open-spin", open);
+      loadStatus().catch(() => {});
+      return;
+    }
     const launcher = el("button", "spin-launcher", "Spin & Win");
     launcher.type = "button";
     launcher.setAttribute("aria-haspopup", "dialog");

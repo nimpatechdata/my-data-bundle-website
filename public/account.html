@@ -23,14 +23,15 @@
       </div>
     </header>
     <main class="account-shell">
-      <section class="account-hero">
-        <p class="account-kicker">OPTIONAL CUSTOMER ACCOUNT</p>
-        <h1>Buy as a guest or keep your account handy.</h1>
-        <p>Sign up to get a personalized greeting and make it easier to return to NImpatech. You can always buy data without signing in.</p>
-        <div class="account-benefits" aria-label="Account benefits">
-          <span>Fast re-ordering</span>
-          <span>Delivery tracking</span>
-          <span>Guest checkout always available</span>
+      <section class="account-hero" id="account-spin-board">
+        <p class="account-kicker">SPIN &amp; WIN</p>
+        <h1>Spin for possible data bonuses</h1>
+        <p>Customers with today’s qualifying paid orders can spin once per day.</p>
+        <div class="account-spin-preview" aria-label="Spin &amp; Win board">
+          <div class="account-spin-preview__wheel">
+            <span>1GB</span><span>500MB</span><span>2GB</span><span>Try again</span>
+          </div>
+          <button class="account-primary" id="account-spin-button" type="button">Open Spin board</button>
         </div>
       </section>
       <section class="account-card" id="account-card">
@@ -78,11 +79,17 @@
         <div class="account-signed-in" id="signed-in-panel" hidden>
           <p class="account-kicker">YOU ARE SIGNED IN</p>
           <h2 id="signed-in-name">Welcome back</h2>
-          <p class="account-intro" id="signed-in-email"></p>
+          <span id="profile"></span>
+          <form id="profile-form" class="account-form profile-form">
+            <label for="profile-name">Full name<input id="profile-name" name="fullName" autocomplete="name" maxlength="90" required></label>
+            <label for="profile-email">Email address<input id="profile-email" name="email" type="email" autocomplete="email" readonly></label>
+            <label for="profile-phone">Phone number<input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="0241234567"></label>
+            <p class="account-message" id="profile-message" role="status"></p>
+            <button class="account-primary" type="submit">Save profile</button>
+          </form>
           <div class="account-actions"><a class="account-primary" href="/checkout.html">Buy data</a></div>
           <section class="customer-orders" id="recent-orders" aria-labelledby="customer-orders-title"><h3 id="customer-orders-title">Recent Orders</h3><p class="account-intro">Only orders placed from this account are shown. Updates automatically.</p><div class="recent-orders-tools"><input id="recent-orders-search" type="search" placeholder="Search by phone number or reference" aria-label="Search your orders" autocomplete="off" /><div class="recent-orders-filters" role="group" aria-label="Filter by status"><button type="button" class="is-active" data-order-filter="all">All</button><button type="button" data-order-filter="pending">Pending</button><button type="button" data-order-filter="processing">Processing</button><button type="button" data-order-filter="delivered">Delivered</button><button type="button" data-order-filter="failed">Failed</button></div></div><p class="account-message" id="customer-orders-message" role="status"></p><div id="customer-orders-list"></div></section>
         </div>
-        <p class="account-guest-link">Want to buy without an account? <a href="/checkout.html">Continue as guest</a></p>
       </section>
     </main>
     <script src="/js/delivery-ui.js" defer></script>
