@@ -88,11 +88,6 @@
   }
 
   function guestContent() {
-    const actions = el("div", "nav-drawer__auth");
-    actions.append(
-      link("/account.html", "Sign In", { className: "nav-drawer__cta nav-drawer__cta--primary" }),
-      link("/account.html#signup", "Register", { className: "nav-drawer__cta nav-drawer__cta--secondary" })
-    );
     const shop = [
       link("/checkout.html", "Buy Data Bundles"),
       link("/checkout.html?category=always-instant", "890MB Always Instant", { badge: "Instant", badgeTone: "emerald" }),
@@ -104,7 +99,7 @@
     shop[3].appendChild(el("em", "nav-drawer__badge nav-drawer__badge--muted", "Coming soon"));
     const support = link("#", "WhatsApp Support", { className: "nav-drawer__link--whatsapp" });
     whatsappLink().then((href) => { support.href = href; support.target = "_blank"; support.rel = "noopener noreferrer"; });
-    return [actions, section("Shop", shop), section("Help", [support])];
+    return [section("Shop", shop), section("Help", [support])];
   }
 
   function profileCard(user, role) {

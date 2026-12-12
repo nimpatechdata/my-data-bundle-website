@@ -12,24 +12,11 @@
   }
 
   const menuToggle = document.getElementById("menu-toggle");
-  const headerActions = menuToggle?.closest(".header-actions");
-  // The ☰ button and its drawer are handled by nav-drawer.js.
-  if (!menuToggle || !headerActions) {
-    const backButton = document.createElement("button");
-    backButton.className = "site-back-button";
-    backButton.type = "button";
-    backButton.setAttribute("aria-label", "Go back to the previous page");
-    backButton.textContent = "← Back";
-    backButton.addEventListener("click", goBack);
-    document.body.appendChild(backButton);
-  }
+  // Back and auth shortcuts are intentionally omitted from the public interface.
 
   const menuBackButton = document.getElementById("menu-back-button");
   const dashboardNav = document.getElementById("dashboard-nav");
-  if (menuBackButton) {
-    if (dashboardNav) dashboardNav.prepend(menuBackButton);
-    menuBackButton.addEventListener("click", goBack);
-  }
+  if (menuBackButton) menuBackButton.remove();
   if (dashboardNav) {
     dashboardNav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", () => {
@@ -77,8 +64,6 @@
       <a href="#support-widget" data-open-support>Contact</a>
       <a href="/#live-updates">Live Updates</a>
       <a href="/agents.html">Become a Reseller</a>
-      <a href="/agents.html">Reseller Registration</a>
-      <a href="/agent-dashboard.html">Reseller Login</a>
       <a href="/checkout.html">Buy Data</a>
       <a href="/track.html">Track Purchase</a>
     </nav>

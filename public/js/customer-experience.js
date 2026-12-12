@@ -42,11 +42,7 @@
         <form method="dialog" class="track-gate__card">
           <h2>Sign in to view your orders</h2>
           <p>Your order history and Recent Orders are private. Sign in or create an account, and you'll go straight to your orders.</p>
-          <div class="track-gate__actions">
-            <a class="account-primary" href="/account.html?next=${next}">Sign in</a>
-            <a class="account-secondary" href="/account.html?next=${next}#signup">Register</a>
-          </div>
-          <button class="track-gate__close" value="cancel" type="submit">Not now</button>
+          <button class="track-gate__close" value="cancel" type="submit">Close</button>
         </form>`;
       document.body.appendChild(dialog);
     }

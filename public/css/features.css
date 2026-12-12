@@ -10,8 +10,9 @@
   gap: 8px;
   background: #182840;
   color: #fff;
-  min-height: 40px;
-  font-size: 14px;
+  height: var(--site-banner-height, 40px);
+  min-height: var(--site-banner-height, 40px);
+  font-size: clamp(14px, calc(var(--site-banner-height, 40px) * 0.035), 32px);
   overflow: hidden;
 }
 .site-banner__track {
@@ -23,6 +24,7 @@
 .site-banner__group {
   display: flex;
   align-items: center;
+  height: 100%;
   gap: 36px;
   padding-right: 36px;
   white-space: nowrap;
@@ -31,13 +33,14 @@
 .site-banner__track:hover .site-banner__group { animation-play-state: paused; }
 .site-banner__item {
   display: inline-flex;
+  height: 100%;
   align-items: center;
   gap: 10px;
   color: inherit;
   text-decoration: none;
 }
 a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
-.site-banner__image { height: 28px; width: auto; border-radius: 4px; background: #fff; }
+.site-banner__image { height: min(92%, 420px); max-height: calc(var(--site-banner-height, 40px) - 12px); width: auto; border-radius: 4px; background: #fff; object-fit: contain; }
 .site-banner__promo { background: #f4c400; color: #182840; border-radius: 999px; padding: 2px 10px; font-weight: 800; }
 .site-banner__text { font-weight: 600; }
 .site-banner__close {
@@ -56,8 +59,8 @@ a.site-banner__item:hover .site-banner__text { text-decoration: underline; }
   to { transform: translateX(-100%); }
 }
 @media (max-width: 640px) {
-  .site-banner { min-height: 34px; font-size: 12px; }
-  .site-banner__image { height: 22px; }
+  .site-banner { font-size: clamp(12px, calc(var(--site-banner-height, 40px) * 0.035), 32px); }
+  .site-banner__image { height: min(92%, 420px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-banner__group { animation: none; }

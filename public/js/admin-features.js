@@ -102,6 +102,7 @@
       <label>Product promo label (e.g. “890MB · Always Instant”)<input name="promoLabel" maxlength="60"></label>
       <label>Click link (https:// or a page like /checkout.html)<input name="linkUrl" maxlength="400"></label>
       <label>Image<input name="image" type="file" accept="image/*,.heic,.heif,.avif"></label>
+      <label>Banner height (40–900 px)<input name="heightPx" type="number" min="40" max="900" step="10" value="40"></label>
       <label>Starts (optional)<input name="startsAt" type="datetime-local"></label>
       <label>Ends (optional)<input name="endsAt" type="datetime-local"></label>
       <label class="check"><input name="enabled" type="checkbox" checked> Enabled</label>
@@ -141,6 +142,7 @@
     form.elements.caption.value = banner?.caption || "";
     form.elements.promoLabel.value = banner?.promoLabel || "";
     form.elements.linkUrl.value = banner?.linkUrl || "";
+    form.elements.heightPx.value = banner?.heightPx || 40;
     form.elements.startsAt.value = toLocal(banner?.startsAt);
     form.elements.endsAt.value = toLocal(banner?.endsAt);
     form.elements.enabled.checked = banner ? banner.enabled : true;
@@ -198,6 +200,7 @@
         caption: form.elements.caption.value,
         promoLabel: form.elements.promoLabel.value,
         linkUrl: form.elements.linkUrl.value,
+        heightPx: form.elements.heightPx.value,
         startsAt: fromLocal(form.elements.startsAt.value),
         endsAt: fromLocal(form.elements.endsAt.value),
         enabled: form.elements.enabled.checked,

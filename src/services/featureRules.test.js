@@ -74,6 +74,12 @@ test("banner links allow only http(s) and same-site paths", () => {
   assert.equal(bannerService.cleanLink("//evil.example"), "");
 });
 
+test("banner height is configurable and clamped", () => {
+  assert.equal(bannerService.normalizeBanner({ title: "Promo", heightPx: 640 }).heightPx, 640);
+  assert.equal(bannerService.normalizeBanner({ title: "Promo", heightPx: 5000 }).heightPx, 900);
+  assert.equal(bannerService.normalizeBanner({ title: "Promo", heightPx: 10 }).heightPx, 40);
+});
+
 test("banners respect enabled flag and schedule", () => {
   const now = new Date("2026-06-01T12:00:00Z");
   const base = bannerService.normalizeBanner({ title: "Promo" });

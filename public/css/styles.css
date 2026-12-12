@@ -104,6 +104,12 @@ header {
   color: #566377;
 }
 
+.site-back-button,
+.menu-back-link,
+.track-gate__actions {
+  display: none !important;
+}
+
 .site-back-button {
   position: fixed;
   z-index: 19;

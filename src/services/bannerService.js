@@ -68,6 +68,7 @@ function normalizeBanner(input, existing = null) {
     imageUrl: cleanImageUrl(input?.imageUrl) || existing?.imageUrl || "",
     linkUrl: cleanLink(input?.linkUrl),
     enabled: input?.enabled !== false,
+    heightPx: Math.min(900, Math.max(40, Math.round(Number(input?.heightPx) || 40))),
     startsAt: cleanDate(input?.startsAt),
     endsAt: cleanDate(input?.endsAt),
     sortOrder: Number.isFinite(Number(input?.sortOrder)) ? Math.floor(Number(input.sortOrder)) : 0,

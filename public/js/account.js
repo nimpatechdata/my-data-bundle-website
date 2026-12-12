@@ -118,7 +118,6 @@ signinTab.addEventListener("click", () => showTab("signin"));
 signupTab.addEventListener("click", () => showTab("signup"));
 document.getElementById("signin-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/login", "signin-message"));
 document.getElementById("signup-form").addEventListener("submit", (event) => submitAccountForm(event, "/api/customers/signup", "signup-message"));
-document.getElementById("signout-button").addEventListener("click", () => { Session.clearSession(); window.location.reload(); });
 
 function nextDestination() {
   const next = new URLSearchParams(window.location.search).get("next") || "";
