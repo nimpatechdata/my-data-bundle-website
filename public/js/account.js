@@ -155,12 +155,21 @@ function nextDestination() {
 }
 
 const existingSession = getCustomerSession();
+const routeHash = window.location.hash.toLowerCase();
+const signinSection = document.getElementById("signin");
+const signupSection = document.getElementById("signup");
 if (existingSession?.accessToken) {
   showSignedIn(existingSession.user);
   Session.authFetch("/api/customers/me")
     .then((response) => response?.ok ? response.json() : null)
     .then((data) => { if (data?.user) showSignedIn(data.user); })
     .catch(() => {});
-} else if (window.location.hash === "#signup") showTab("signup");
+} else {
+  if (signinSection) signinSection.hidden = routeHash === "#signup";
+  if (signupSection) signupSection.hidden = routeHash !== "#signup";
+  if (routeHash === "#signin" || routeHash === "#signup") {
+    requestAnimationFrame(() => document.querySelector(routeHash)?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+}
 setInterval(() => { if (!signedInPanel.hidden) { renderCustomerOrders(); loadCustomerOrders().catch(() => {}); } }, 15_000);
 setInterval(() => { if (!signedInPanel.hidden && customerOrders.length) renderCustomerOrders(); }, 1_000);

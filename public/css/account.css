@@ -31,6 +31,9 @@
 #profile { display: block; scroll-margin-top: 90px; }
 .account-hero.is-signed-in { display: none; }
 #profile-form { scroll-margin-top: 90px; }
+.account-auth-section { scroll-margin-top: 90px; }
+.account-auth-section + .account-auth-section { margin-top: 20px; }
+.account-auth-section[hidden] { display: none; }
 .account-static-wheel { width:260px; aspect-ratio:1; position:relative; border-radius:50%; border:8px solid #182840; margin:10px auto 0; background:conic-gradient(#182840 0 90deg,#f4c400 90deg 180deg,#fff 180deg 270deg,#16a667 270deg 360deg); box-shadow:0 14px 30px rgba(81,55,0,.18); }
 .account-static-wheel span { position:absolute; z-index:1; width:85px; font-size:12px; line-height:1.1; font-weight:900; color:#182840; text-align:center; transform:translate(-50%, -50%); }
 .account-static-wheel span:nth-child(1) { left:72%; top:25%; }

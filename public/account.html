@@ -30,6 +30,26 @@
         <div id="account-inline-spin" class="account-inline-spin" aria-label="Spin &amp; Win board"><div class="account-static-wheel"><span>2GB</span><span>1GB</span><span>3GB</span><span>Try again later</span></div></div>
       </section>
       <section class="account-card" id="account-card">
+        <div id="signin" class="account-auth-section">
+          <h2>Sign in</h2>
+          <form id="signin-form" class="account-form auth-form">
+            <label for="signin-email">Email address<input id="signin-email" name="email" type="email" autocomplete="username" required></label>
+            <label for="signin-password">Password<input id="signin-password" name="password" type="password" autocomplete="current-password" required></label>
+            <a class="auth-link" href="/forgot-password">Forgot password?</a>
+            <p class="account-message" id="signin-message" role="status"></p>
+            <button class="account-primary" type="submit">Sign in</button>
+          </form>
+        </div>
+        <div id="signup" class="account-auth-section" hidden>
+          <h2>Sign up</h2>
+          <form id="signup-form" class="account-form auth-form">
+            <label for="signup-name">Full name<input id="signup-name" name="fullName" autocomplete="name" maxlength="90" required></label>
+            <label for="signup-email">Email address<input id="signup-email" name="email" type="email" autocomplete="email" required></label>
+            <label for="signup-password">Password<input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <p class="account-message" id="signup-message" role="status"></p>
+            <button class="account-primary" type="submit">Create account</button>
+          </form>
+        </div>
         <div class="account-signed-in" id="signed-in-panel" hidden>
           <p class="account-kicker">YOU ARE SIGNED IN</p>
           <h2 id="signed-in-name">Welcome back</h2>

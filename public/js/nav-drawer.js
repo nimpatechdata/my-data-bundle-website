@@ -90,7 +90,7 @@
   function guestContent() {
     const auth = el("div", "nav-drawer__auth");
     auth.append(
-      link("/account.html", "Sign In", { className: "nav-drawer__cta nav-drawer__cta--primary" }),
+      link("/account.html#signin", "Sign In", { className: "nav-drawer__cta nav-drawer__cta--primary" }),
       link("/account.html#signup", "Sign Up", { className: "nav-drawer__cta nav-drawer__cta--secondary" })
     );
 
