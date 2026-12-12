@@ -73,7 +73,10 @@
     const dot = document.createElement("i");
     dot.className = "speed-badge__dot";
     dot.setAttribute("aria-hidden", "true");
-    badge.append(dot, document.createTextNode(` ⚡ ${speedText(speed)}`));
+    const copy = document.createElement("span");
+    copy.className = "speed-badge__copy";
+    copy.innerHTML = `<strong>⚡ ${speedText(speed)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small>`;
+    badge.append(dot, copy);
     return badge;
   }
 
@@ -85,7 +88,7 @@
     elements.forEach((element) => {
       const networkId = element.dataset.speedNetwork;
       const speed = speeds[networkId];
-      element.textContent = `⚡ ${speedText(speed)}`;
+      element.innerHTML = `<span class="speed-badge__dot" aria-hidden="true"></span><span class="speed-badge__copy"><strong>⚡ ${speedText(speed)}</strong><small>${NETWORK_NAMES[networkId] || networkId}</small></span>`;
       element.classList.add("speed-badge");
       element.dataset.source = speed?.source || "default";
     });
