@@ -99,16 +99,19 @@
       link("/checkout.html?category=always-instant", "890MB Always Instant", { badge: "Instant", badgeTone: "emerald" }),
       link("/checkout.html?category=mashup", "Mashup Bundles", { badge: "Mashup", badgeTone: "indigo" }),
       el("span", "nav-drawer__link nav-drawer__link--disabled", "Result Checkers"),
-      link("/track.html", "Track Orders"),
-      link("/agents.html", "Become a Reseller")
+      link("/track.html", "Track Orders")
     ];
     shop[3].appendChild(el("em", "nav-drawer__badge nav-drawer__badge--muted", "Coming soon"));
+    const resellers = section("Resellers", [
+      link("/agents.html", "Become a Reseller"),
+      link("/agents.html#login", "Reseller Sign In")
+    ]);
     const support = link("#support-widget", "Support", { className: "nav-drawer__link--whatsapp", onClick: () => {
       close();
       document.querySelector("[data-open-support]:not(.nav-drawer__link)")?.click();
       if (!document.querySelector("[data-open-support]:not(.nav-drawer__link)")) window.dispatchEvent(new CustomEvent("nimpatech:open-support"));
     } });
-    return [auth, section("Shop", shop), section("Help", [support])];
+    return [auth, section("Shop", shop), resellers, section("Help", [support])];
   }
 
   function profileCard(user, role) {
@@ -144,6 +147,10 @@
     return [
       profileCard(user, role),
       section("Shop", [link("/checkout.html#checkout-bundle-picker", "Buy Data Bundles")]),
+      section("Resellers", [
+        link("/agents.html", "Become a Reseller"),
+        link("/agents.html#login", "Reseller Sign In")
+      ]),
       section("Your account", account),
       section("", [signOutButton])
     ];
